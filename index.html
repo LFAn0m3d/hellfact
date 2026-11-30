@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HELLFACT ชมรม</title>
+<meta name="theme-color" content="#0d0c0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HELLFACT">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0c0b'/%3E%3Cpath d='M16 3c1 6 7.5 8 7.5 16a7.5 7.5 0 0 1-15 0c0-3.8 1.9-6.1 3.8-7.5 0 2.8 1 4.7 2.8 5.2-1-5.2 0-9.9.9-13.7z' fill='%23ff7a1a'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: club control room — direct, fast to scan, Thai first.
+   IDEA: a backstage call sheet: who's where, what's due, what gear is ready.
+   PICTURE: the day timeline itself — members as rows across 08:30–22:00, three bands.
+   COLOUR and TYPE: black ground, one hot orange, status colours only for status; Kanit + IBM Plex Sans Thai.
+   LAYOUT: sticky top bar, bottom tab bar on phones, cards that stack below 900px. */
+:root{color-scheme:dark;--bg:#0d0c0b;--p1:#161412;--p2:#1f1c19;--p3:#2c2824;--line:#2f2a25;--ink:#f6f0e9;--mute:#a89e93;--or:#ff7a1a;--or2:#ffa857;--orT:rgba(255,122,26,.14);--ok:#4fd18b;--warn:#ffc542;--bad:#ff5a4e;--info:#7fa8ff}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(26px,4vw,40px);text-wrap:balance}
+h2{font-size:21px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:rgba(13,12,11,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) max(4vw,14px) 0}
+.topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;height:62px}
+.logo{display:flex;align-items:center;gap:9px;font:700 22px Kanit;letter-spacing:.03em;text-decoration:none;color:var(--ink)}
+.logo b{color:var(--or);font-weight:700}
+nav.tabs{display:flex;gap:2px;margin-left:auto}
+nav.tabs a{color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:500;display:flex;align-items:center;gap:7px;min-height:44px;font-size:15px}
+nav.tabs a svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+nav.tabs a.on{color:var(--ink);background:var(--p2)}nav.tabs a.on svg{color:var(--or)}
+.mebtn{display:flex;align-items:center;gap:8px;background:var(--p2);border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 3px;min-height:44px}
+.mebtn span{font-size:14px;font-weight:500;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;font:600 14px Kanit;color:#1b0d02;flex:none}
+.av.s{width:26px;height:26px;font-size:12px}
+.avs{display:flex}.avs .av{margin-left:-7px;box-shadow:0 0 0 2px var(--p1)}.avs .av:first-child{margin-left:0}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 120px}
+@media(max-width:900px){
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:#121110;border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;z-index:30}
+ nav.tabs a{flex:1;flex-direction:column;gap:1px;font-size:11.5px;padding:6px 2px;justify-content:center}
+ .mebtn{margin-left:auto}
+}
+@media(max-width:480px){.mebtn span{display:none}.mebtn{padding:3px}}
+.hello{color:var(--or2);font-weight:500;margin:0 0 4px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:end;padding:6px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:14px;display:block;text-decoration:none;color:inherit}
+.st b{display:block;font:600 clamp(26px,3.4vw,36px)/1.05 Kanit;font-variant-numeric:tabular-nums}
+.st span{color:var(--mute);font-size:13px}
+.st.bad b{color:var(--bad)}.st.or b{color:var(--or)}.st.ok b{color:var(--ok)}
+.card{background:var(--p1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.g2>.card{margin:0}
+@media(max-width:900px){.hero,.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px;border-radius:16px}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 18px}
+.btn{background:var(--or);color:#1b0d02;border:0;border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px;white-space:nowrap}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{color:var(--bad);border-color:rgba(255,90,78,.45)}
+.lnk{color:var(--or2);text-decoration:none;font-size:14px;padding:8px 0}
+.mute{color:var(--mute)}.small{font-size:13px}
+.chip{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--p3);color:var(--mute)}
+.chip.bad{background:rgba(255,90,78,.16);color:#ff8f86}.chip.warn{background:rgba(255,197,66,.14);color:var(--warn)}
+.chip.ok{background:rgba(79,209,139,.13);color:var(--ok)}.chip.info{background:rgba(127,168,255,.15);color:var(--info)}
+.chip.or{background:var(--orT);color:var(--or2)}
+.bar{height:8px;background:var(--p3);border-radius:99px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .4s}
+.empty{color:var(--mute);padding:14px 0;margin:0}
+.smp{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);background:var(--p1);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 16px}
+.smp button{background:none;border:0;color:var(--or2);text-decoration:underline;padding:6px 0;font-size:13.5px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rk{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;background:var(--p2);border:1px solid transparent;border-radius:12px;text-align:left}
+.rk:hover{border-color:var(--line)}
+.rn{font:600 19px Kanit;color:var(--or);text-align:center}
+.rt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.rm .bar{max-width:110px;height:6px}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:11px 0;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.it:first-child{border-top:0}
+.itm{font:600 15px Kanit;color:var(--or2);white-space:nowrap;min-width:94px}
+.itt{font-weight:600}.its{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.sub{margin:18px 0 8px;font-size:16px}
+.nowl{display:grid;gap:6px}
+.nw{display:grid;grid-template-columns:auto 110px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.nw>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nw .w{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlw{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.tl{min-width:780px}
+.tl-row{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;border-top:1px solid var(--line)}
+.tl-h{border-top:0}
+.tl-g{position:sticky;left:0;width:max-content;font:600 13px Kanit;color:var(--or2);padding:10px 0 4px}
+.tl-n{position:sticky;left:0;z-index:3;background:var(--p1);display:flex;align-items:center;gap:8px;padding:7px 8px 7px 0;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden}
+.tl-t{position:relative;height:46px;background:linear-gradient(90deg,transparent 0 55.56%,rgba(255,122,26,.08) 55.56% 77.78%,rgba(255,255,255,.03) 77.78%)}
+.tl-t::before,.tl-t::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.tl-t::before{left:55.56%}.tl-t::after{left:77.78%}
+.tl-h .tl-t{height:auto;background:none}.tl-h .tl-t::before,.tl-h .tl-t::after{display:none}
+.bands{display:flex;font-size:12px;color:var(--mute)}
+.bands b{font-weight:600;padding:2px 6px;border-left:2px solid var(--p3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bands b:nth-child(2){color:var(--or2);border-color:var(--or)}
+.ticks{position:relative;height:20px;font-size:11px;color:var(--mute)}
+.ticks span{position:absolute;top:3px;transform:translateX(-50%)}.ticks span:last-child{transform:translateX(-100%)}
+.blk{position:absolute;top:7px;bottom:7px;border-radius:7px;font-size:12px;line-height:32px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:5px;border:0;text-align:left}
+.blk.cls{background:#383330;box-shadow:inset 3px 0 #e2d8cc;color:#efe8df}
+.blk.ms{background:var(--or);color:#1b0d02;font-weight:600;z-index:1}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.dchip{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:7px 0;display:grid;justify-items:center;min-height:62px}
+.dchip small{color:var(--mute);font-size:12px}.dchip b{font:600 20px/1.1 Kanit}
+.dchip em{width:6px;height:6px;border-radius:50%;background:var(--or);display:block;margin-top:3px}
+.dchip.on{background:var(--or);color:#1b0d02;border-color:var(--or)}.dchip.on small{color:#4a2406}.dchip.on em{background:#1b0d02}
+.dchip.td:not(.on){border-color:var(--or)}
+.wk{display:flex;align-items:center;gap:8px;font-weight:500}
+.wk button{width:44px;height:44px;border-radius:10px;background:var(--p2);border:1px solid var(--line);font-size:20px}
+.nr{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.nr:first-of-type{border-top:0}
+.nr .l1{font-size:14.5px}.nr .l2{font-size:13px;color:var(--mute)}
+.tag{font-weight:600}.tag.c{color:#e2d8cc}.tag.m{color:var(--or2)}.tag.f{color:var(--ok)}
+.loads{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px 26px}
+.ld{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:10px;align-items:center}
+.ldt{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:5px}.ldt span{color:var(--mute);font-size:12.5px;white-space:nowrap}
+.lv{font-size:12.5px;font-weight:600;text-align:right}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}
+.fc{background:var(--p1);border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:6px 14px;min-height:40px;font-size:14px}
+.fc.on{background:var(--orT);color:var(--or2);border-color:var(--or)}
+.srch{flex:1 1 200px;max-width:320px;margin-left:auto}
+input,select,textarea{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{resize:vertical}input[type=range]{accent-color:var(--or);padding:0;border:0;background:none}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+@media(max-width:380px){.tasks{grid-template-columns:minmax(0,1fr)}}
+.tk{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tk.hot{border-color:rgba(255,90,78,.55)}.tk.done{opacity:.62}
+.tkh{display:flex;gap:6px;flex-wrap:wrap}
+.tkm{display:flex;align-items:center;gap:8px;font-size:14px}.tkm>span:first-child{color:var(--mute);width:70px;flex:none}
+.pg{display:flex;align-items:center;gap:10px}.pg b{font:600 16px Kanit;width:46px;text-align:right}
+.tk.done .bar i{background:var(--ok)}
+.tka{display:flex;gap:6px}.tka button{flex:1;min-height:40px;background:var(--p2);border:1px solid var(--line);border-radius:10px;font-size:14px;padding:0 6px}
+.tka button.go{color:var(--or2)}
+.note{margin:0;color:var(--mute);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cw{text-align:center;color:var(--mute);font-size:13px;padding:2px 0 4px}
+.cd{background:var(--p2);border:1px solid transparent;border-radius:10px;min-height:100px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cd.out{opacity:.35}.cd.on{border-color:var(--or)}
+.cn{font:600 14px Kanit;align-self:flex-start;padding:0 6px;border-radius:99px}
+.cd.td .cn{background:var(--or);color:#1b0d02}
+.ci{display:grid;gap:2px}
+.ci i{display:block;font-style:normal;font-size:11.5px;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci i.due{background:rgba(255,90,78,.18);color:#ffb3ac}.ci i.ms{background:var(--orT);color:var(--or2)}.ci i.dn{background:rgba(79,209,139,.13);color:var(--ok)}
+.ci i.more{color:var(--mute);background:none}
+.cdots{display:none}
+@media(max-width:640px){.cd{min-height:54px;padding:5px 2px;align-items:center}.ci{display:none}.cdots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.cdots i{width:6px;height:6px;border-radius:50%}.cn{align-self:center}}
+.cdots i.due{background:var(--bad)}.cdots i.ms{background:var(--or)}.cdots i.dn{background:var(--ok)}
+.msum{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--mute)}.msum b{color:var(--ink);font:600 20px Kanit;margin-right:4px}
+.wkd{border-top:1px solid var(--line)}.wkd:first-child{border-top:0}
+.wkd summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:50px;cursor:pointer;font-weight:600;list-style:none}
+.wkd summary::-webkit-details-marker{display:none}
+.wkd summary span{color:var(--mute);font-weight:400;font-size:13.5px}
+.wkd .wb{padding:0 0 12px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.wr .bar{height:6px}
+@media(max-width:520px){.wr{grid-template-columns:minmax(0,1fr) auto}.wr .bar{display:none}}
+.gsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gs{background:var(--p2);border-radius:14px;padding:14px}
+.gs .big{font:600 30px/1.1 Kanit}.gs .big small{font-size:15px;color:var(--mute)}
+.seg{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--p3);margin:8px 0 6px}.seg i{display:block;height:100%}
+.gl{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gi{background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start}
+.gh{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.gh b{font-weight:600}.gcode{color:var(--mute);font-size:12.5px}
+.grow{display:flex;gap:8px}.grow select{flex:1;min-height:40px;padding:6px 10px;font-size:15px}
+.grow button{min-height:40px;background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:14px}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tm{background:var(--p1);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.tmh{display:flex;gap:12px;align-items:center}.tmh .av{width:46px;height:46px;font-size:19px}
+.tmh b{display:block;font:600 18px Kanit}
+.kv{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}.kv b{color:var(--ink);font-weight:500}
+#mdl:empty{display:none}
+.mbk{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px}
+.mbox{background:var(--p1);border:1px solid var(--line);border-radius:20px;width:min(580px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;margin:0}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+.mb{padding:16px 18px;overflow:auto;display:grid;gap:12px}
+.mf{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.x{width:44px;height:44px;border-radius:10px;background:var(--p2);border:0;font-size:22px}
+.f{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:600px){.mbk{place-items:end center;padding:0}.mbox{border-radius:20px 20px 0 0;max-height:92dvh}.mf{padding-bottom:calc(12px + env(safe-area-inset-bottom))}}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pk{position:relative}.pk input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.pk span{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--p2);font-size:14px;color:var(--ink);cursor:pointer}
+.pk input:checked+span{background:var(--orT);border-color:var(--or);color:var(--or2)}
+.pk input:focus-visible+span{outline:2px solid var(--or)}
+.crows{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;padding:10px;background:var(--p2);border-radius:12px}
+.crow input,.crow select{background:var(--p1);padding:6px 8px}
+.crow .cs{grid-column:1/-1}
+.crow .rm{border:0;background:var(--p3);border-radius:10px;font-size:18px;min-height:44px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a1a0e;border:1px solid var(--or);padding:10px 16px;border-radius:12px;z-index:70;max-width:90vw;font-size:14px}
+#gate{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 70% at 50% 0%,#3a1b06 0%,var(--bg) 60%);display:grid;place-items:center;padding:20px;overflow:auto}
+#gate[hidden]{display:none}
+.gbox{width:min(460px,100%);background:var(--p1);border:1px solid var(--line);border-radius:22px;padding:26px}
+.gbox .logo{font-size:30px;margin-bottom:14px}
+.glist{display:grid;gap:8px;margin:14px 0 18px;max-height:52vh;overflow:auto;padding-right:4px}
+.gm{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--p2);border:1px solid var(--line);border-radius:12px;min-height:54px;text-align:left;width:100%}
+.gm:hover{border-color:var(--or)}.gm small{display:block;color:var(--mute);font-size:12.5px}
+.gform{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+ <a class="logo" href="#today" aria-label="HELLFACT หน้าแรก"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1 6 8 8.5 8 17a8 8 0 0 1-16 0c0-4 2-6.5 4-8 0 3 1 5 3 5.5-1-5.5 0-10.5 1-14.5z" fill="#ff7a1a"/><path d="M16 17c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-1.2 0-2.8 0-4z" fill="#ffd2a8"/></svg>HELL<b>FACT</b></a>
+ <nav class="tabs" id="tabs">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>วันนี้</a>
+  <a href="#time" data-v="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ตารางเวลา</a>
+  <a href="#tasks" data-v="tasks"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg>งาน</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>แผนงาน</a>
+  <a href="#gear" data-v="gear"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>อุปกรณ์</a>
+  <a href="#team" data-v="team"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .6 3.3 2.6 3.5 6"/></svg>สมาชิก</a>
+ </nav>
+ <button class="mebtn" id="mebtn" data-act="account" hidden></button>
+</div></header>
+<main id="main"></main>
+<div id="gate"><div class="gbox"><div class="logo">HELL<b>FACT</b></div><p class="mute">กำลังโหลด…</p></div></div>
+<div id="mdl"></div>
+<script src="supabase.js"></script>
+<script>
+{
+const SB_URL="https://wexfavcarfugsnvnesjn.supabase.co";
+const SB_KEY="sb_publishable_FUPxZDOg-mfY_AKVm5dkug_VzJPwU0n";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const DAYS=['อา','จ','อ','พ','พฤ','ศ','ส'];
+const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MONS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const pad=n=>String(n).padStart(2,'0');
+const isD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'');
+const isT=s=>/^\d\d:\d\d$/.test(s||'');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=(isD(s)?s:'2000-01-01').split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diffD=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const t2m=t=>{if(!isT(t))return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
+const fmtD=s=>isD(s)?pd(s).getDate()+' '+MONS[pd(s).getMonth()]:'—';
+const fmtFull=s=>{const d=pd(s);return 'วัน'+DAYF[d.getDay()]+'ที่ '+d.getDate()+' '+MON[d.getMonth()]+' '+(d.getFullYear()+543)};
+const weekStart=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const ov=(a1,a2,b1,b2)=>a1<b2&&b1<a2;
+
+const TABLES=['members','tasks','missions','gear','profiles'];
+const S={members:[],tasks:[],missions:[],gear:[],profiles:[]};
+let sb=null,session=null,prof=null,me=null,isAdm=false,loaded=false,recovery=false,ch=null,gmode='login';
+const ui={view:'today',day:today(),month:today().slice(0,7),sel:today(),tf:'all',q:'',gc:'all'};
+const busy=new Set();
+
+const PRI={urgent:['ด่วนมาก','bad'],high:['สำคัญ','warn'],normal:['ปกติ','']};
+const PW={urgent:3,high:2,normal:1};
+const GCAT=['เสียง','เวที/ไฟ','ถ่ายทำวิดีโอ','ถ่ายภาพ'];
+const GST={ready:['พร้อมใช้','ok','#4fd18b'],borrowed:['ถูกยืม','warn','#ffc542'],repair:['ส่งซ่อม','info','#7fa8ff'],broken:['ชำรุด','bad','#ff5a4e']};
+const AVC=['#ff7a1a','#ffa857','#f2c14e','#ff8f6b','#e9a06b','#ffcf99','#f0b35a','#ff9f43'];
+
+const mem=id=>S.members.find(m=>m.id===id);
+const mname=id=>mem(id)?.name||'ไม่ระบุ';
+const short=m=>(m?.name||'').replace(/^นนร\.\s*/,'')||'?';
+const grp=m=>m.year||'ไม่ระบุชั้น';
+const av=(m,s)=>{if(!m)return `<span class="av ${s?'s':''}" style="background:#3a3430;color:#ccc">?</span>`;let h=0;for(const c of m.id)h=(h*31+c.charCodeAt(0))>>>0;return `<span class="av ${s?'s':''}" style="background:${AVC[h%AVC.length]}" title="${esc(m.name)}">${esc([...short(m)][0])}</span>`};
+const avs=ids=>`<span class="avs">${(ids||[]).map(i=>av(mem(i),1)).join('')}</span>`;
+const isDone=t=>(+t.progress||0)>=100;
+const dl=t=>isD(t.due)?diffD(today(),t.due):999;
+const dueTxt=n=>n===999?'ไม่มีกำหนด':n<0?`เลยกำหนด ${-n} วัน`:n===0?'ส่งวันนี้':n===1?'ส่งพรุ่งนี้':`อีก ${n} วัน`;
+const dueCls=n=>n<=2?'bad':n<=6?'warn':'ok';
+const inTeam=(t,id)=>t.owner===id||(t.team||[]).includes(id);
+const rk=t=>isD(t.due)?dl(t):({urgent:.5,high:7.5}[t.pri]??30.5);
+const ranked=()=>S.tasks.filter(t=>!isDone(t)).sort((a,b)=>rk(a)-rk(b)||(PW[b.pri]||1)-(PW[a.pri]||1)||(+a.progress||0)-(+b.progress||0));
+const hot=()=>ranked().filter(t=>t.pri==='urgent'||dl(t)<=1);
+const byS=(a,b)=>(a.date||'').localeCompare(b.date||'')||t2m(a.s)-t2m(b.s);
+const msOn=d=>S.missions.filter(x=>x.date===d).sort(byS);
+const clsOn=(m,wd)=>(m.classes||[]).filter(c=>+c.d===wd).sort((a,b)=>t2m(a.s)-t2m(b.s));
+const load=m=>{let s=0,own=0,help=0;for(const t of S.tasks){if(isDone(t))continue;const r=(100-(+t.progress||0))/100;if(t.owner===m.id){s+=r;own++}else if((t.team||[]).includes(m.id)){s+=r*.5;help++}}return {s,own,help}};
+const lvl=s=>s===0?['ว่าง','#4fd18b']:s<1.2?['ปกติ','#ffa857']:s<2.2?['ค่อนข้างหนัก','#ff7a1a']:['หนักมาก','#ff5a4e'];
+const empty=t=>`<p class="empty">${esc(t)}</p>`;
+const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,+p||0))}%${c?';background:'+c:''}"></i></div>`;
+const hasSample=()=>false;
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
+const strip=o=>{const {id,...r}=o;return r};
+const newId=()=>crypto.randomUUID();
+const COLS={members:['name','role','year','ord','classes'],tasks:['title','owner','team','start','due','pri','progress','note'],missions:['title','date','s','e','team','place','note'],gear:['name','code','cat','status','holder','back','note']};
+const errMsg=e=>e&&e.code==='42501'?'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้':e&&e.code==='23505'?'ข้อมูลซ้ำกับที่มีอยู่แล้ว':'บันทึกไม่สำเร็จ'+(e&&e.message?' ('+e.message+')':'');
+async function put(c,id,data){if(busy.has(c+id))return false;busy.add(c+id);try{const row={id};for(const k of COLS[c])if(data[k]!==undefined)row[k]=data[k];const {error}=await sb.from(c).upsert(row);if(error)throw error;await reload(c);return true}catch(e){toast(errMsg(e));return false}finally{busy.delete(c+id)}}
+async function del(c,id){const {data,error}=await sb.from(c).delete().eq('id',id).select('id');if(error){toast(errMsg(error));return false}if(!data||!data.length){toast('เฉพาะแอดมินเท่านั้นที่ลบได้');return false}await reload(c);return true}
+async function reload(t){const q=sb.from(t).select('*');const {data,error}=await q;if(error){toast('โหลดข้อมูลไม่สำเร็จ');return}S[t]=data||[];if(t==='profiles')prof=S.profiles.find(p=>p.user_id===session?.user?.id)||prof;refresh()}
+async function loadProf(){const {data}=await sb.from('profiles').select('*').eq('user_id',session.user.id).maybeSingle();prof=data||null}
+const qd={};
+function queue(t){clearTimeout(qd[t]);qd[t]=setTimeout(async()=>{if(t==='profiles'){const was=prof?.status;await loadProf();if((prof?.status)!==was){start();return}}if(prof?.status==='approved')await reload(t)},300)}
+function subscribe(){if(ch)sb.removeChannel(ch);ch=sb.channel('hf-'+Date.now());for(const t of TABLES)ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>queue(t));ch.subscribe()}
+
+/* ---------- timeline ---------- */
+const R0=510,R1=1320,RS=R1-R0;
+const pct=m=>Math.max(0,Math.min(100,(m-R0)/RS*100));
+function timeline(d){
+ const wd=pd(d).getDay(),nm=nowM();
+ const ticks=[];for(let h=9;h<=22;h++)ticks.push(`<span style="left:${pct(h*60)}%">${pad(h)}:00</span>`);
+ const nowL=d===today()&&nm>=R0&&nm<=R1?`<i class="now" style="left:${pct(nm)}%"></i>`:'';
+ let pg=null;
+ const rows=S.members.map(m=>{
+  const gh=grp(m)!==pg?`<div class="tl-g">${esc(pg=grp(m))}</div>`:'';
+  const bl=[];
+  for(const c of clsOn(m,wd)){const a=t2m(c.s),b=t2m(c.e);if(b<=a)continue;bl.push(`<div class="blk cls" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%" title="${esc(c.s+'–'+c.e+' '+(c.subj||''))}">${esc(c.subj||'เรียน')}</div>`)}
+  for(const x of msOn(d).filter(x=>(x.team||[]).includes(m.id))){const a=t2m(x.s),b=t2m(x.e);if(b<=a||b<=R0||a>=R1)continue;bl.push(`<button class="blk ms" data-act="editMission" data-id="${esc(x.id)}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%" title="${esc(x.s+'–'+x.e+' '+x.title)}">${esc(x.title)}</button>`)}
+  return gh+`<div class="tl-row"><div class="tl-n" title="${esc(m.name)}">${av(m,1)}<span>${esc(short(m))}</span></div><div class="tl-t">${bl.join('')}${nowL}</div></div>`;
+ }).join('');
+ return `<div class="tlw"><div class="tl"><div class="tl-row tl-h"><div class="tl-n"></div><div class="tl-t"><div class="bands"><b style="width:55.56%">เรียน 08:30–16:00</b><b style="width:22.22%">ภารกิจ 16:00–19:00</b><b style="width:22.22%">ช่วงค่ำ 19:00–22:00</b></div><div class="ticks">${ticks.join('')}</div></div></div>${rows||empty('ยังไม่มีสมาชิก')}</div></div>
+ <div class="legend"><span><i style="background:#383330;box-shadow:inset 3px 0 #e2d8cc"></i>มีเรียน</span><span><i style="background:var(--or)"></i>ภารกิจ (แตะเพื่อดู)</span>${nowL?'<span><i style="background:var(--bad);width:3px"></i>ตอนนี้</span>':''}</div>`;
+}
+function statusAt(m,d,min){
+ const c=clsOn(m,pd(d).getDay()).find(c=>t2m(c.s)<=min&&min<t2m(c.e));if(c)return ['c','เรียน '+(c.subj||'')];
+ const x=msOn(d).find(x=>(x.team||[]).includes(m.id)&&t2m(x.s)<=min&&min<t2m(x.e));if(x)return ['m',x.title];
+ return ['f','ว่าง'];
+}
+
+/* ---------- views ---------- */
+const stat=(v,l,c,h)=>`<a class="st ${c}" href="${h}"><b>${esc(v)}</b><span>${l}</span></a>`;
+const sampleNote=()=>hasSample()?`<p class="smp">ตอนนี้มีข้อมูลตัวอย่างอยู่ แก้ไขหรือลบทีละรายการได้ทุกหน้า <button data-act="clearSample">ล้างข้อมูลตัวอย่างทั้งหมด</button></p>`:'';
+const rankItem=(t,i)=>{const n=dl(t);return `<li><button class="rk" data-act="editTask" data-id="${esc(t.id)}"><span class="rn">${i+1}</span><span><span class="rt">${esc(t.title)}</span><span class="rm">${av(mem(t.owner),1)}<span>${esc(mname(t.owner))}</span>${bar(t.progress)}<span>${+t.progress||0}%</span></span></span><span class="chip ${dueCls(n)}">${dueTxt(n)}</span></button></li>`};
+const missionItem=x=>`<button class="it" data-act="editMission" data-id="${esc(x.id)}"><span class="itm">${esc(x.s)}–${esc(x.e)}</span><span><span class="itt">${esc(x.title)}</span><span class="its">${avs(x.team)}${x.place?`<span>${esc(x.place)}</span>`:''}</span></span></button>`;
+
+function vToday(){
+ const d=today(),ms=msOn(d),r=ranked(),h=hot(),over=r.filter(t=>dl(t)<0).length;
+ const gR=S.gear.filter(g=>g.status==='ready').length,nm=nowM();
+ const nowList=nm<R0||nm>R1?empty('ตอนนี้อยู่นอกช่วง 08:30–22:00'):`<div class="nowl">${S.members.map(m=>{const [k,w]=statusAt(m,d,nm);return `<div class="nw">${av(m,1)}<span>${esc(short(m))}</span><span class="w"><span class="tag ${k}">${esc(w)}</span></span></div>`}).join('')}</div>`;
+ return `<section class="hero"><div><p class="hello">สวัสดี ${esc(me.name)}</p><h1>${fmtFull(d)}</h1></div>
+ <div class="stats">${stat(h.length,'งานด่วนวันนี้','bad','#tasks')}${stat(over,'เลยกำหนด',over?'bad':'ok','#tasks')}${stat(ms.length,'ภารกิจวันนี้','or','#time')}${stat(gR+'/'+S.gear.length,'อุปกรณ์พร้อมใช้','ok','#gear')}</div></section>
+ 
+ ${h.length?`<section class="card" style="border-color:rgba(255,90,78,.5)"><div class="ch"><h2>งานด่วนฉุกเฉินวันนี้</h2><span class="mute small">ด่วนมาก หรือส่งภายในพรุ่งนี้</span></div><ol class="rank">${h.map(rankItem).join('')}</ol></section>`:''}
+ <div class="g2"><section class="card"><div class="ch"><h2>ลำดับงานที่ต้องเร่งส่ง</h2><a href="#tasks" class="lnk">ดูงานทั้งหมด</a></div>${r.length?`<ol class="rank">${r.slice(0,7).map(rankItem).join('')}</ol>`:empty('ไม่มีงานค้าง')}</section>
+ <section class="card"><div class="ch"><h2>ภารกิจวันนี้</h2><button class="btn sm" data-act="newMission" data-date="${d}">+ เพิ่มภารกิจ</button></div>${ms.length?ms.map(missionItem).join(''):empty('วันนี้ไม่มีภารกิจ')}<h3 class="sub">ตอนนี้ใครทำอะไร</h3>${nowList}</section></div>
+ <section class="card"><div class="ch"><h2>ตารางวันนี้</h2><a class="lnk" href="#time">ดูทั้งสัปดาห์</a></div>${timeline(d)}</section>`;
+}
+
+function vTime(){
+ const ws=weekStart(ui.day),days=[...Array(7)].map((_,i)=>addD(ws,i)),d=ui.day,ms=msOn(d),wd=pd(d).getDay();
+ const free=S.members.filter(m=>!clsOn(m,wd).some(c=>ov(t2m(c.s),t2m(c.e),960,1140))&&!ms.some(x=>(x.team||[]).includes(m.id)&&ov(t2m(x.s),t2m(x.e),960,1140)));
+ const night=S.members.map(m=>{
+  const nc=clsOn(m,wd).filter(c=>ov(t2m(c.s),t2m(c.e),1140,1320)),nx=ms.filter(x=>(x.team||[]).includes(m.id)&&ov(t2m(x.s),t2m(x.e),1140,1320));
+  const tk=ranked().filter(t=>inTeam(t,m.id));
+  const l1=[...nc.map(c=>`<span class="tag c">เรียน ${esc(c.subj||'')}</span> <span class="mute">${esc(c.s)}–${esc(c.e)}</span>`),...nx.map(x=>`<span class="tag m">ภารกิจ ${esc(x.title)}</span> <span class="mute">${esc(x.s)}–${esc(x.e)}</span>`)];
+  return `<div class="nr">${av(m,1)}<div><div class="l1"><b>${esc(m.name)}</b> · ${l1.length?l1.join(' · '):'<span class="tag f">ว่าง</span>'}</div><div class="l2">${tk.length?'งานที่ถือ: '+tk.map(t=>esc(t.title)).join(', '):'ไม่มีงานค้าง'}</div></div></div>`;
+ }).join('');
+ return `<div class="ph"><h1>ตารางเวลา</h1><div class="wk"><button data-act="wk" data-n="-7" aria-label="สัปดาห์ก่อน">‹</button><span>${fmtD(days[0])} – ${fmtD(days[6])}</span><button data-act="wk" data-n="7" aria-label="สัปดาห์ถัดไป">›</button>${ws!==weekStart(today())?'<button class="btn sm ghost" data-act="day" data-d="'+today()+'" style="width:auto">วันนี้</button>':''}</div></div>
+ <div class="days">${days.map(x=>`<button class="dchip ${x===d?'on':''} ${x===today()?'td':''}" data-act="day" data-d="${x}"><small>${DAYS[pd(x).getDay()]}</small><b>${pd(x).getDate()}</b>${msOn(x).length?'<em></em>':''}</button>`).join('')}</div>
+ <section class="card"><div class="ch"><h2>${fmtFull(d)}</h2><button class="btn sm" data-act="newMission" data-date="${d}">+ เพิ่มภารกิจ</button></div>${timeline(d)}</section>
+ <div class="g2"><section class="card"><div class="ch"><h2>ภารกิจของวัน</h2>${wd===0||wd===6?'<span class="chip or">เสาร์–อาทิตย์</span>':''}</div>${ms.length?ms.map(missionItem).join(''):empty('ไม่มีภารกิจ')}
+  <h3 class="sub">ว่างช่วง 16:00–19:00</h3><p class="mute small" style="margin:0">${free.length?free.map(m=>esc(m.name)).join(', '):'ไม่มีใครว่าง'}</p></section>
+ <section class="card"><div class="ch"><h2>ช่วงค่ำ 19:00–22:00</h2></div>${night||empty('ยังไม่มีสมาชิก')}</section></div>`;
+}
+
+function taskCard(t){
+ const n=dl(t),done=isDone(t),p=+t.progress||0,hotT=!done&&(t.pri==='urgent'||n<=1);
+ return `<article class="tk ${done?'done':''} ${hotT?'hot':''}"><div class="tkh"><span class="chip ${PRI[t.pri]?.[1]||''}">${PRI[t.pri]?.[0]||'ปกติ'}</span>${done?'<span class="chip ok">เสร็จแล้ว</span>':`<span class="chip ${dueCls(n)}">${dueTxt(n)}</span>`}</div>
+ <h3>${esc(t.title)}</h3>
+ <div class="tkm"><span>ผู้ควบคุม</span>${av(mem(t.owner),1)}<b>${esc(mname(t.owner))}</b></div>
+ <div class="tkm"><span>ทีม</span>${(t.team||[]).length?avs(t.team)+'<span class="mute small">'+(t.team||[]).map(i=>esc(mname(i))).join(', ')+'</span>':'<span class="mute small">—</span>'}</div>
+ <div class="tkm"><span>ช่วงเวลา</span><span>${isD(t.start)?fmtD(t.start)+' → ':''}${isD(t.due)?fmtD(t.due):'ยังไม่กำหนดเดดไลน์'}</span></div>
+ <div class="pg">${bar(p)}<b>${p}%</b></div>
+ ${t.note?`<p class="note">${esc(t.note)}</p>`:''}
+ <div class="tka"><button data-act="prog" data-id="${esc(t.id)}" data-n="-10" aria-label="ลด 10%">−10%</button><button data-act="prog" data-id="${esc(t.id)}" data-n="10" aria-label="เพิ่ม 10%">+10%</button>${done?'':`<button class="go" data-act="prog" data-id="${esc(t.id)}" data-n="100">เสร็จ</button>`}<button data-act="editTask" data-id="${esc(t.id)}">แก้ไข</button></div></article>`;
+}
+function taskList(){
+ let L=[...ranked(),...S.tasks.filter(isDone).sort((a,b)=>(b.due||'').localeCompare(a.due||''))];
+ if(ui.tf==='mine')L=L.filter(t=>inTeam(t,me.id));
+ if(ui.tf==='hot'){const h=new Set(hot());L=L.filter(t=>h.has(t))}
+ if(ui.tf==='done')L=L.filter(isDone);
+ if(ui.tf==='all')L=L.filter(t=>!isDone(t));
+ const q=ui.q.trim().toLowerCase();if(q)L=L.filter(t=>(t.title+' '+(t.note||'')+' '+mname(t.owner)).toLowerCase().includes(q));
+ return L.length?L.map(taskCard).join(''):empty('ไม่พบงาน');
+}
+function vTasks(){
+ const loads=S.members.map(m=>({m,...load(m)})).sort((a,b)=>b.s-a.s),mx=Math.max(3,...loads.map(x=>x.s));
+ const F=[['all','กำลังทำ'],['mine','งานของฉัน'],['hot','ด่วน'],['done','เสร็จแล้ว']];
+ return `<div class="ph"><h1>งานของชมรม</h1><button class="btn" data-act="newTask">+ เพิ่มงาน</button></div>
+ <section class="card"><div class="ch"><h2>โหลดงานรายคน</h2><span class="mute small">คิดจากงานที่ยังไม่เสร็จ · คนคุมนับเต็ม คนช่วยนับครึ่ง</span></div>
+ <div class="loads">${loads.map(x=>{const [l,c]=lvl(x.s);return `<div class="ld">${av(x.m)}<div><div class="ldt"><b>${esc(x.m.name)}</b><span>คุม ${x.own} · ช่วย ${x.help}</span></div>${bar(x.s/mx*100,c)}</div><span class="lv" style="color:${c}">${l}</span></div>`}).join('')||empty('ยังไม่มีสมาชิก')}</div></section>
+ <div class="filters">${F.map(([k,l])=>`<button class="fc ${ui.tf===k?'on':''}" data-act="tf" data-n="${k}">${l}</button>`).join('')}<input class="srch" id="q" type="search" placeholder="ค้นหางาน" value="${esc(ui.q)}" aria-label="ค้นหางาน"></div>
+ <div class="tasks" id="tlist">${taskList()}</div>`;
+}
+
+function dayItems(x){
+ const it=[];
+ for(const t of S.tasks.filter(t=>t.due===x))it.push({k:isDone(t)?'dn':'due',t:'ส่ง: '+t.title,id:t.id,a:'editTask'});
+ for(const m of msOn(x))it.push({k:'ms',t:m.s+' '+m.title,id:m.id,a:'editMission'});
+ return it;
+}
+function vPlan(){
+ const [y,mo]=ui.month.split('-').map(Number),first=ymd(new Date(y,mo-1,1)),dim=new Date(y,mo,0).getDate();
+ const off=(pd(first).getDay()+6)%7,g0=addD(first,-off),weeks=Math.ceil((off+dim)/7);
+ const inM=x=>x.slice(0,7)===ui.month;
+ const mT=S.tasks.filter(t=>inM(t.due||'')),mX=S.missions.filter(x=>inM(x.date||''));
+ let cells='';
+ for(let i=0;i<weeks*7;i++){const x=addD(g0,i),it=dayItems(x);
+  cells+=`<button class="cd ${inM(x)?'':'out'} ${x===today()?'td':''} ${x===ui.sel?'on':''}" data-act="sel" data-d="${x}" aria-label="${fmtFull(x)} ${it.length} รายการ"><span class="cn">${pd(x).getDate()}</span><span class="ci">${it.slice(0,3).map(o=>`<i class="${o.k}">${esc(o.t)}</i>`).join('')}${it.length>3?`<i class="more">+${it.length-3} รายการ</i>`:''}</span><span class="cdots">${it.slice(0,4).map(o=>`<i class="${o.k}"></i>`).join('')}</span></button>`}
+ const sel=dayItems(ui.sel),act=S.tasks.filter(t=>!isDone(t)&&isD(t.start)&&t.start<=ui.sel&&(t.due||'')>=ui.sel&&t.due!==ui.sel);
+ let wk='';
+ for(let w=0;w<weeks;w++){const a=addD(g0,w*7),b=addD(a,6);
+  const T=S.tasks.filter(t=>(t.start||t.due||'')<=b&&(t.due||'')>=a).sort((p,q)=>(p.due||'').localeCompare(q.due||''));
+  const X=S.missions.filter(x=>x.date>=a&&x.date<=b).sort(byS);
+  const cur=today()>=a&&today()<=b;
+  wk+=`<details class="wkd" ${cur?'open':''}><summary>สัปดาห์ ${fmtD(a)} – ${fmtD(b)}${cur?' <span class="chip or">สัปดาห์นี้</span>':''}<span>งาน ${T.length} · ภารกิจ ${X.length}</span></summary><div class="wb">
+  ${T.map(t=>`<div class="wr"><span><b>${esc(t.title)}</b> <span class="mute small">· ${esc(mname(t.owner))} · ส่ง ${fmtD(t.due)}</span></span>${bar(t.progress,isDone(t)?'var(--ok)':'')}<span class="chip ${isDone(t)?'ok':dueCls(dl(t))}">${isDone(t)?'เสร็จ':(+t.progress||0)+'%'}</span></div>`).join('')}
+  ${X.map(x=>`<div class="wr"><span><span class="tag m">${fmtD(x.date)} ${esc(x.s)}</span> ${esc(x.title)}</span><span></span><span class="chip or">ภารกิจ</span></div>`).join('')}
+  ${T.length||X.length?'':empty('ไม่มีงานหรือภารกิจ')}</div></details>`}
+ return `<div class="ph"><h1>แผนงาน ${MON[mo-1]} ${y+543}</h1><div class="wk"><button data-act="mon" data-n="-1" aria-label="เดือนก่อน">‹</button><button data-act="mon" data-n="1" aria-label="เดือนถัดไป">›</button><button class="btn sm" data-act="newTask">+ งาน</button></div></div>
+ <div class="msum"><span><b>${mT.length}</b>งานครบกำหนดเดือนนี้</span><span><b>${mT.filter(isDone).length}</b>เสร็จแล้ว</span><span><b>${mX.length}</b>ภารกิจ</span></div>
+ <div class="g2"><section class="card"><div class="cal">${['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<div class="cw">${x}</div>`).join('')}${cells}</div>
+ <div class="legend"><span><i style="background:rgba(255,90,78,.5)"></i>เดดไลน์</span><span><i style="background:var(--or)"></i>ภารกิจ</span><span><i style="background:var(--ok)"></i>ส่งแล้ว</span></div></section>
+ <section class="card"><div class="ch"><h2>${fmtFull(ui.sel)}</h2><button class="btn sm" data-act="newMission" data-date="${ui.sel}">+ ภารกิจ</button></div>
+ ${sel.length?sel.map(o=>`<button class="it" data-act="${o.a}" data-id="${esc(o.id)}"><span class="itm">${o.k==='ms'?'ภารกิจ':'เดดไลน์'}</span><span class="itt">${esc(o.t)}</span></button>`).join(''):empty('ไม่มีเดดไลน์หรือภารกิจวันนี้')}
+ ${act.length?`<h3 class="sub">งานที่กำลังดำเนินอยู่</h3>${act.map(t=>`<div class="wr"><span>${esc(t.title)} <span class="mute small">· ${esc(mname(t.owner))}</span></span>${bar(t.progress)}<span class="chip ${dueCls(dl(t))}">${dueTxt(dl(t))}</span></div>`).join('')}`:''}</section></div>
+ <section class="card"><div class="ch"><h2>แผนรายสัปดาห์</h2></div>${wk}</section>`;
+}
+
+function vGear(){
+ const sum=GCAT.map(c=>{const L=S.gear.filter(g=>g.cat===c),n=L.length,r=L.filter(g=>g.status==='ready').length;
+  return `<div class="gs"><div class="mute small">${esc(c)}</div><div class="big">${n?Math.round(r/n*100):0}%<small> พร้อม (${r}/${n})</small></div><div class="seg">${Object.entries(GST).map(([k,v])=>{const k2=L.filter(g=>g.status===k).length;return k2?`<i style="width:${k2/n*100}%;background:${v[2]}" title="${v[0]} ${k2}"></i>`:''}).join('')}</div><div class="gl">${Object.entries(GST).map(([k,v])=>{const k2=L.filter(g=>g.status===k).length;return k2?`<span style="color:${v[2]}">${v[0]} ${k2}</span>`:''}).join('')}</div></div>`}).join('');
+ let L=S.gear.slice().sort((a,b)=>Object.keys(GST).indexOf(b.status)-Object.keys(GST).indexOf(a.status)||(a.code||'').localeCompare(b.code||''));
+ if(ui.gc!=='all')L=ui.gc in GST?L.filter(g=>g.status===ui.gc):L.filter(g=>g.cat===ui.gc);
+ const F=[['all','ทั้งหมด'],...GCAT.map(c=>[c,c]),['borrowed','ถูกยืม'],['broken','ชำรุด'],['repair','ส่งซ่อม']];
+ return `<div class="ph"><h1>สถานะอุปกรณ์</h1><button class="btn" data-act="newGear">+ เพิ่มอุปกรณ์</button></div>
+ <section class="card"><div class="gsum">${sum}</div></section>
+ <div class="filters">${F.map(([k,l])=>`<button class="fc ${ui.gc===k?'on':''}" data-act="gc" data-n="${esc(k)}">${esc(l)}</button>`).join('')}</div>
+ <div class="gear">${L.map(g=>{const st=GST[g.status]||GST.ready,late=g.status==='borrowed'&&isD(g.back)&&g.back<today();
+  return `<div class="gi"><div class="gh"><div><b>${esc(g.name)}</b><div class="gcode">${esc(g.code||'')} · ${esc(g.cat||'')}</div></div><span class="chip ${st[1]}">${st[0]}</span></div>
+  ${g.status==='borrowed'?`<div class="small">${av(mem(g.holder),1)} ${esc(mname(g.holder))} · คืน ${fmtD(g.back)} ${late?'<span class="chip bad">เลยกำหนดคืน</span>':''}</div>`:''}
+  ${g.note?`<p class="note">${esc(g.note)}</p>`:''}
+  <div class="grow"><select data-gst="${esc(g.id)}" aria-label="เปลี่ยนสถานะ ${esc(g.name)}">${Object.entries(GST).map(([k,v])=>`<option value="${k}" ${k===g.status?'selected':''}>${v[0]}</option>`).join('')}</select><button data-act="editGear" data-id="${esc(g.id)}">แก้ไข</button></div></div>`}).join('')||empty('ไม่มีอุปกรณ์ในหมวดนี้')}</div>`;
+}
+
+function vTeam(){
+ const ws=weekStart(today()),we=addD(ws,6);
+ return `<div class="ph"><h1>สมาชิก ${S.members.length} คน</h1><button class="btn" data-act="newMember">+ เพิ่มสมาชิก</button></div>${isAdm?adminPanel():''}
+ ${[...new Set(S.members.map(grp))].map(G=>`<h2 class="sub" style="color:var(--or2)">${esc(G)} · ${S.members.filter(m=>grp(m)===G).length} คน</h2><div class="team">${S.members.filter(m=>grp(m)===G).map(m=>{const cl=(m.classes||[]).reduce((s,c)=>s+Math.max(0,t2m(c.e)-t2m(c.s)),0)/60;
+  const mh=S.missions.filter(x=>x.date>=ws&&x.date<=we&&(x.team||[]).includes(m.id)).reduce((s,x)=>s+Math.max(0,t2m(x.e)-t2m(x.s)),0)/60;
+  const l=load(m),[lv,c]=lvl(l.s);
+  return `<div class="tm"><div class="tmh">${av(m)}<div><b>${esc(m.name)}${m.id===me.id?' <span class="chip or">คุณ</span>':''}</b><span class="mute small">${esc(m.role||'')}${m.year?' · '+esc(m.year):''}</span></div></div>
+  <div class="kv"><span>ชั่วโมงเรียน/สัปดาห์</span><b>${cl.toFixed(1)} ชม.</b></div>
+  <div class="kv"><span>ภารกิจสัปดาห์นี้</span><b>${mh.toFixed(1)} ชม.</b></div>
+  <div class="kv"><span>งาน (คุม/ช่วย)</span><b>${l.own} / ${l.help} · <span style="color:${c}">${lv}</span></b></div>
+  <div class="kv"><span>บัญชี</span><b>${(()=>{const p=S.profiles.find(p=>p.member_id===m.id&&p.status==='approved');return p?(p.is_admin?'แอดมิน':'เชื่อมแล้ว'):'ยังไม่สมัคร'})()}</b></div>
+  <button class="btn ghost sm" data-act="editMember" data-id="${esc(m.id)}">แก้ไขข้อมูลและตารางเรียน</button></div>`}).join('')}</div>`).join('')}`;
+}
+
+function adminPanel(){
+ const pend=S.profiles.filter(p=>p.status==='pending'),appr=S.profiles.filter(p=>p.status==='approved'),rej=S.profiles.filter(p=>p.status==='rejected');
+ return `<section class="card" style="border-color:var(--or)"><div class="ch"><h2>แอดมิน · คำขอเข้าร่วม ${pend.length}</h2><span class="mute small">อนุมัติแล้วบัญชีจะผูกกับชื่อในรายชื่อทันที</span></div>
+ ${pend.length?pend.map(p=>`<div class="nr"><span class="av s" style="background:#3a3430;color:#ddd">?</span><div><div class="l1"><b>${esc(p.email||'')}</b> ขอเป็น <b>${esc(p.member_id?mname(p.member_id):(p.requested_name||'—'))}</b>${p.member_id?'':' <span class="chip warn">เพิ่มชื่อใหม่</span>'}</div><div class="tka" style="margin-top:6px;max-width:380px"><button class="go" data-act="approve" data-id="${esc(p.user_id)}">อนุมัติ</button><button data-act="reject" data-id="${esc(p.user_id)}" data-confirm="1">ปฏิเสธ</button></div></div></div>`).join(''):empty('ไม่มีคำขอใหม่')}
+ <details class="wkd"><summary>บัญชีที่ใช้งานอยู่ ${appr.length} บัญชี${rej.length?` · ถูกปฏิเสธ ${rej.length}`:''}<span>จัดการสิทธิ์</span></summary><div class="wb">
+ ${appr.map(p=>`<div class="wr"><span>${esc(mname(p.member_id))} <span class="mute small">· ${esc(p.email||'')}</span></span><span>${p.is_admin?'<span class="chip or">แอดมิน</span>':''}</span><span class="tka">${p.user_id===session.user.id?'<span class="mute small">บัญชีของคุณ</span>':`<button data-act="toggleAdmin" data-id="${esc(p.user_id)}" data-confirm="1">${p.is_admin?'ถอดแอดมิน':'ตั้งเป็นแอดมิน'}</button><button data-act="kick" data-id="${esc(p.user_id)}" data-confirm="1">ถอดบัญชี</button>`}</span></div>`).join('')}
+ ${rej.map(p=>`<div class="wr"><span class="mute">${esc(p.email||'')} · ถูกปฏิเสธ</span><span></span><span class="tka"><button data-act="kick" data-id="${esc(p.user_id)}" data-confirm="1">ลบคำขอ</button></span></div>`).join('')}</div></details></section>`;
+}
+async function setProf(id,patch){const {data,error}=await sb.from('profiles').update(patch).eq('user_id',id).select('user_id');if(error){toast(errMsg(error));return false}if(!data||!data.length){toast('บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้');return false}await reload('profiles');return true}
+
+/* ---------- modal & forms ---------- */
+let mSave=null,mDel=null;
+function modal(title,body,save,delFn){
+ mSave=save;mDel=delFn||null;
+ $('#mdl').innerHTML=`<div class="mbk"><form class="mbox" id="mf" novalidate><div class="mh"><h2>${esc(title)}</h2><button type="button" class="x" data-close aria-label="ปิด">×</button></div><div class="mb">${body}</div><div class="mf">${delFn?'<button type="button" class="btn ghost danger" id="mdel">ลบ</button>':''}<span style="flex:1"></span><button type="button" class="btn ghost" data-close>ยกเลิก</button><button class="btn" type="submit">บันทึก</button></div></form></div>`;
+ const f=$('#mf');f.querySelector('input,select')?.focus();
+ f.addEventListener('submit',async e=>{e.preventDefault();const ok=await mSave(new FormData(f),f);if(ok)closeModal()});
+ const d=$('#mdel');if(d)d.addEventListener('click',async()=>{if(d.dataset.c){if(await mDel())closeModal()}else{d.dataset.c=1;d.textContent='กดอีกครั้งเพื่อยืนยันการลบ'}});
+}
+function closeModal(){$('#mdl').innerHTML='';render()}
+function closeModalQuiet(){$('#mdl').innerHTML=''}
+const memOpts=(sel,blank)=>(blank?'<option value="">— ไม่ระบุ —</option>':'')+S.members.map(m=>`<option value="${esc(m.id)}" ${m.id===sel?'selected':''}>${esc(m.name)}</option>`).join('');
+const memPick=(sel)=>S.members.map(m=>`<label class="pk"><input type="checkbox" name="team" value="${esc(m.id)}" ${(sel||[]).includes(m.id)?'checked':''}><span>${esc(m.name)}</span></label>`).join('');
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v[0]}</option>`).join('');
+const g=(f,k)=>String(f.get(k)||'').trim();
+
+function taskForm(t){
+ const n=!t;t=t||{title:'',owner:me.id,team:[],start:today(),due:addD(today(),7),pri:'normal',progress:0,note:''};
+ modal(n?'เพิ่มงาน':'แก้ไขงาน',`<label class="f">ชื่องาน<input name="title" maxlength="120" value="${esc(t.title)}"></label>
+ <label class="f">ผู้ควบคุมงาน<select name="owner">${memOpts(t.owner,1)}</select></label>
+ <div class="f">ทีมที่ช่วย<div class="pick">${memPick(t.team)}</div></div>
+ <div class="f2"><label class="f">วันเริ่ม<input type="date" name="start" value="${esc(t.start)}"></label><label class="f">เดดไลน์ (ถ้ามี)<input type="date" name="due" value="${esc(t.due)}"></label></div>
+ <div class="f2"><label class="f">ความสำคัญ<select name="pri">${opts(PRI,t.pri)}</select></label><label class="f">ความคืบหน้า <output>${+t.progress||0}%</output><input type="range" name="progress" min="0" max="100" step="5" value="${+t.progress||0}"></label></div>
+ <label class="f">รายละเอียด<textarea name="note" rows="3" maxlength="600">${esc(t.note)}</textarea></label>`,
+ async f=>{const o=g(f,'owner'),d={title:g(f,'title'),owner:o,team:f.getAll('team').filter(x=>x!==o),start:g(f,'start'),due:g(f,'due'),pri:g(f,'pri')||'normal',progress:+f.get('progress')||0,note:g(f,'note')};
+  if(!d.title){toast('กรอกชื่องาน');return false}
+  if(isD(d.start)&&isD(d.due)&&d.start>d.due){toast('วันเริ่มต้องไม่เกินเดดไลน์');return false}
+  return put('tasks',n?newId():t.id,d)},n||!isAdm?null:()=>del('tasks',t.id));
+}
+function missionForm(x,date){
+ const n=!x;x=x||{title:'',date:date||today(),s:'16:00',e:'18:00',team:[me.id],place:'',note:''};
+ modal(n?'เพิ่มภารกิจ':'แก้ไขภารกิจ',`<label class="f">ภารกิจ<input name="title" maxlength="120" value="${esc(x.title)}"></label>
+ <label class="f">วันที่<input type="date" name="date" value="${esc(x.date)}"></label>
+ <div class="f2"><label class="f">เริ่ม<input type="time" name="s" value="${esc(x.s)}"></label><label class="f">จบ<input type="time" name="e" value="${esc(x.e)}"></label></div>
+ <div class="f">ผู้รับผิดชอบ<div class="pick">${memPick(x.team)}</div></div>
+ <label class="f">สถานที่<input name="place" maxlength="80" value="${esc(x.place)}"></label>
+ <label class="f">หมายเหตุ<textarea name="note" rows="2" maxlength="400">${esc(x.note)}</textarea></label>`,
+ async f=>{const d={title:g(f,'title'),date:g(f,'date'),s:g(f,'s'),e:g(f,'e'),team:f.getAll('team'),place:g(f,'place'),note:g(f,'note')};
+  if(!d.title||!isD(d.date)||!isT(d.s)||!isT(d.e)){toast('กรอกชื่อ วันที่ และเวลาให้ครบ');return false}
+  if(t2m(d.e)<=t2m(d.s)){toast('เวลาจบต้องหลังเวลาเริ่ม');return false}
+  return put('missions',n?newId():x.id,d)},n||!isAdm?null:()=>del('missions',x.id));
+}
+function gearForm(it){
+ const n=!it;it=it||{name:'',code:'',cat:GCAT[0],status:'ready',holder:'',back:'',note:''};
+ modal(n?'เพิ่มอุปกรณ์':'แก้ไขอุปกรณ์',`<label class="f">ชื่ออุปกรณ์<input name="name" maxlength="100" value="${esc(it.name)}"></label>
+ <div class="f2"><label class="f">รหัส<input name="code" maxlength="30" value="${esc(it.code)}"></label><label class="f">หมวด<select name="cat">${GCAT.map(c=>`<option ${c===it.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+ <label class="f">สถานะ<select name="status">${opts(GST,it.status)}</select></label>
+ <div class="f2"><label class="f">ผู้ยืม<select name="holder">${memOpts(it.holder,1)}</select></label><label class="f">กำหนดคืน<input type="date" name="back" value="${esc(it.back)}"></label></div>
+ <label class="f">หมายเหตุ (อาการเสีย ร้านซ่อม ฯลฯ)<textarea name="note" rows="2" maxlength="400">${esc(it.note)}</textarea></label>`,
+ async f=>{const d={name:g(f,'name'),code:g(f,'code'),cat:g(f,'cat'),status:g(f,'status')||'ready',holder:g(f,'holder'),back:g(f,'back'),note:g(f,'note')};
+  if(!d.name){toast('กรอกชื่ออุปกรณ์');return false}
+  if(d.status!=='borrowed'){d.holder='';d.back=''}
+  return put('gear',n?newId():it.id,d)},n||!isAdm?null:()=>del('gear',it.id));
+}
+const crow=c=>`<div class="crow"><select name="cd" aria-label="วัน">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${+c.d===i?'selected':''}>${DAYF[i]}</option>`).join('')}</select><input type="time" name="cs" value="${esc(c.s)}" aria-label="เริ่ม"><input type="time" name="ce" value="${esc(c.e)}" aria-label="จบ"><button type="button" class="rm" data-act="rmrow" aria-label="ลบคาบนี้">×</button><input class="cs" name="cj" maxlength="60" placeholder="วิชา" value="${esc(c.subj)}" aria-label="วิชา"></div>`;
+function memberForm(m){
+ const n=!m;m=m||{name:'นนร.',role:'นักถ่ายภาพ',year:'ชั้น 1',classes:[]};
+ modal(n?'เพิ่มสมาชิก':'แก้ไขสมาชิก',`<label class="f">ชื่อ<input name="name" maxlength="40" value="${esc(m.name)}"></label>
+ <div class="f2"><label class="f">ตำแหน่ง/ฝ่าย<input name="role" maxlength="60" value="${esc(m.role)}"></label><label class="f">ชั้น<select name="year">${[...new Set(['ชั้น 1','ชั้น 2','ชั้น 3','ชั้น 4','ชั้น 5',m.year].filter(Boolean))].map(y=>`<option ${y===m.year?'selected':''}>${esc(y)}</option>`).join('')}</select></label></div>
+ <div class="f">ตารางเรียน (รวมเรียนช่วงค่ำ 19:00–22:00 และวันเสาร์–อาทิตย์)<div class="crows" id="crows">${(m.classes||[]).slice().sort((a,b)=>((+a.d+6)%7)-((+b.d+6)%7)||t2m(a.s)-t2m(b.s)).map(crow).join('')}</div><button type="button" class="btn ghost sm" data-act="addrow">+ เพิ่มคาบเรียน</button></div>
+ <label class="pk"><input type="checkbox" name="all"><span>ใช้ตารางเรียนนี้กับทุกคนใน${esc(m.year||'ชั้นเดียวกัน')}</span></label>
+ `,
+ async (f,el)=>{const cls=[...el.querySelectorAll('.crow')].map(r=>({d:+r.querySelector('[name=cd]').value,s:r.querySelector('[name=cs]').value,e:r.querySelector('[name=ce]').value,subj:r.querySelector('[name=cj]').value.trim()})).filter(c=>isT(c.s)&&isT(c.e)&&t2m(c.e)>t2m(c.s));
+  const d={name:g(f,'name'),role:g(f,'role'),year:g(f,'year'),classes:cls,ord:m.ord??99};
+  if(!d.name){toast('กรอกชื่อ');return false}
+  if(!await put('members',n?newId():m.id,d))return false;
+  if(f.get('all')&&d.year){const L=S.members.filter(x=>x.id!==m.id&&x.year===d.year);for(const x of L)await put('members',x.id,{...strip(x),classes:cls});toast('ใช้ตารางเรียนกับ '+(L.length+1)+' คนใน'+d.year+'แล้ว')}
+  return true},n||!isAdm||m.id===me.id?null:()=>del('members',m.id));
+}
+
+/* ---------- gate ---------- */
+const LOGO='<div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1 6 8 8.5 8 17a8 8 0 0 1-16 0c0-4 2-6.5 4-8 0 3 1 5 3 5.5-1-5.5 0-10.5 1-14.5z" fill="#ff7a1a"/><path d="M16 17c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-1.2 0-2.8 0-4z" fill="#ffd2a8"/></svg>HELL<b>FACT</b></div>';
+const out='<button class="btn ghost sm" data-act="logout" style="margin-top:10px">ออกจากระบบ</button>';
+function gform(id,fn){const f=$('#'+id);if(f)f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await fn(new FormData(f))}finally{b.disabled=false}})}
+async function gate(kind){
+ const G=$('#gate');G.hidden=false;$('#mebtn').hidden=true;$('#main').innerHTML='';
+ const box=h=>{G.innerHTML=`<div class="gbox">${LOGO}${h}</div>`};
+ if(kind==='load')return box('<p class="mute">กำลังโหลดข้อมูลชมรม…</p>');
+ if(kind==='err')return box('<h2>โหลดเว็บไม่สำเร็จ</h2><p class="mute">ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้านี้อีกครั้ง</p>');
+ if(kind==='login'){
+  const L=gmode==='login',F=gmode==='forgot';
+  box(`<h2>${F?'ลืมรหัสผ่าน':L?'เข้าสู่ระบบ':'สมัครสมาชิก'}</h2><p class="mute small">${F?'กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้':L?'สำหรับสมาชิกชมรม HELLFACT':'สมัครด้วยอีเมล แล้วเลือกชื่อของคุณ แอดมินจะอนุมัติให้เข้าใช้งาน'}</p>
+  <form class="gform" id="af" style="border:0;padding-top:4px"><input name="email" type="email" autocomplete="email" placeholder="อีเมล" aria-label="อีเมล" required>
+  ${F?'':`<input name="pw" type="password" autocomplete="${L?'current-password':'new-password'}" placeholder="รหัสผ่าน${L?'':' (อย่างน้อย 8 ตัว)'}" aria-label="รหัสผ่าน" required>`}
+  ${!L&&!F?'<input name="pw2" type="password" autocomplete="new-password" placeholder="ยืนยันรหัสผ่าน" aria-label="ยืนยันรหัสผ่าน" required>':''}
+  <button class="btn" type="submit">${F?'ส่งลิงก์ตั้งรหัสใหม่':L?'เข้าสู่ระบบ':'สมัครสมาชิก'}</button></form>
+  <div class="filters" style="margin-top:14px">${L?'<button class="fc" data-act="gmode" data-n="signup">ยังไม่มีบัญชี? สมัครสมาชิก</button><button class="fc" data-act="gmode" data-n="forgot">ลืมรหัสผ่าน</button>':'<button class="fc" data-act="gmode" data-n="login">มีบัญชีแล้ว? เข้าสู่ระบบ</button>'}</div>`);
+  gform('af',async f=>{const email=g(f,'email'),pw=String(f.get('pw')||'');
+   if(F){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?'ส่งไม่สำเร็จ: '+error.message:'ส่งลิงก์ไปที่อีเมลแล้ว');return}
+   if(L){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)toast(/invalid/i.test(error.message)?'อีเมลหรือรหัสผ่านไม่ถูกต้อง':/confirm/i.test(error.message)?'ยังไม่ได้ยืนยันอีเมล ตรวจกล่องจดหมายของคุณ':error.message);return}
+   if(pw.length<8)return toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว');if(pw!==f.get('pw2'))return toast('รหัสผ่านสองช่องไม่ตรงกัน');
+   const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+   if(error)return toast(/registered/i.test(error.message)?'อีเมลนี้สมัครแล้ว ลองเข้าสู่ระบบ':error.message);
+   if(!data.session){gmode='login';box('<h2>ตรวจอีเมลของคุณ</h2><p class="mute">เราส่งลิงก์ยืนยันไปที่ <b>'+esc(email)+'</b> กดลิงก์นั้นแล้วกลับมาเข้าสู่ระบบ</p><button class="btn" data-act="gmode" data-n="login">กลับไปหน้าเข้าสู่ระบบ</button>')}});
+  return;
+ }
+ if(kind==='recover'){box('<h2>ตั้งรหัสผ่านใหม่</h2><form class="gform" id="rf" style="border:0"><input name="pw" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)" aria-label="รหัสผ่านใหม่"><button class="btn" type="submit">บันทึกรหัสผ่าน</button></form>');
+  gform('rf',async f=>{const pw=String(f.get('pw')||'');if(pw.length<8)return toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว');const {error}=await sb.auth.updateUser({password:pw});if(error)return toast(error.message);recovery=false;toast('ตั้งรหัสผ่านใหม่แล้ว');start()});return}
+ const email=esc(session?.user?.email||'');
+ if(kind==='pick'){
+  box('<p class="mute">กำลังโหลดรายชื่อ…</p>');
+  const {data:L,error}=await sb.rpc('unclaimed_members');
+  if(error)return box('<h2>โหลดรายชื่อไม่สำเร็จ</h2><p class="mute">'+esc(error.message)+'</p>'+out);
+  let pg=null;
+  box(`<h2>เลือกชื่อของคุณ</h2><p class="mute small">เข้าสู่ระบบเป็น ${email} · เลือกชื่อแล้วรอแอดมินอนุมัติ</p>
+  <form id="pf"><div class="glist">${(L||[]).map(m=>(m.year!==pg?`<b class="small" style="color:var(--or2);margin-top:6px">${esc(pg=m.year)||'ไม่ระบุชั้น'}</b>`:'')+`<label class="pk" style="display:block"><input type="radio" name="mid" value="${esc(m.id)}"><span class="gm" style="border-radius:12px">${esc(m.name)}</span></label>`).join('')}</div>
+  <div class="gform"><b>ไม่มีชื่อของคุณ? พิมพ์ชื่อใหม่</b><input name="nm" maxlength="60" placeholder="นนร.ชื่อ นามสกุลย่อ" aria-label="ชื่อใหม่"><button class="btn" type="submit">ส่งคำขอเข้าร่วม</button></div></form>${out}`);
+  gform('pf',async f=>{const mid=f.get('mid')||null,nm=g(f,'nm');if(!mid&&!nm)return toast('เลือกชื่อ หรือพิมพ์ชื่อใหม่');
+   const {error}=await sb.from('profiles').insert({user_id:session.user.id,email:session.user.email,member_id:nm?null:mid,requested_name:nm||null});
+   if(error)return toast(errMsg(error));start()});
+  return;
+ }
+ if(kind==='pending')return box(`<h2>รอแอดมินอนุมัติ</h2><p class="mute">ส่งคำขอเข้าร่วมในชื่อ <b>${esc(prof.requested_name||'')}</b> แล้ว (${email}) หน้านี้จะเปิดให้อัตโนมัติเมื่อแอดมินอนุมัติ</p><div class="filters"><button class="btn sm" data-act="recheck">ตรวจสอบอีกครั้ง</button><button class="btn ghost sm" data-act="rerequest">เปลี่ยนชื่อที่ขอ</button></div>${out}`);
+ if(kind==='rejected')return box(`<h2>คำขอไม่ได้รับการอนุมัติ</h2><p class="mute">ติดต่อแอดมินของชมรม หรือส่งคำขอใหม่</p><button class="btn sm" data-act="rerequest">ส่งคำขอใหม่</button>${out}`);
+ if(kind==='nomember')return box(`<h2>ไม่พบชื่อที่ผูกกับบัญชีนี้</h2><p class="mute">ชื่อของคุณอาจถูกลบออกจากรายชื่อ ติดต่อแอดมินของชมรม</p>${out}`);
+}
+async function start(){
+ if(ch){sb.removeChannel(ch);ch=null}
+ for(const k of TABLES)S[k]=[];prof=null;me=null;loaded=false;
+ if(recovery)return gate('recover');
+ if(!session)return gate('login');
+ gate('load');
+ await loadProf();
+ if(prof?.status==='approved'){await Promise.all(TABLES.map(t=>sb.from(t).select('*').then(({data})=>{S[t]=data||[]})));loaded=true}
+ subscribe();refresh();
+}
+
+/* ---------- render ---------- */
+const V={today:vToday,time:vTime,tasks:vTasks,plan:vPlan,gear:vGear,team:vTeam};
+function render(){
+ if(!me||!$('#gate').hidden)return;
+ const v=(location.hash||'').slice(1);ui.view=V[v]?v:'today';
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ui.view));
+ const mb=$('#mebtn');mb.hidden=false;mb.innerHTML=av(me)+`<span>${esc(me.name)}</span>`;
+ const foc=document.activeElement&&document.activeElement.id==='q';
+ const y=scrollY;$('#main').innerHTML=V[ui.view]();scrollTo(0,y);
+ if(foc){const q=$('#q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+}
+function refresh(){
+ S.members.sort((a,b)=>(a.ord??99)-(b.ord??99)||(a.name||'').localeCompare(b.name||'','th'));
+ if(recovery)return;
+ if(!session)return gate('login');
+ if(!prof)return gate('pick');
+ if(prof.status!=='approved')return gate(prof.status);
+ if(!loaded)return gate('load');
+ me=mem(prof.member_id)||null;isAdm=!!prof.is_admin;
+ if(!me)return gate('nomember');
+ $('#gate').hidden=true;
+ if(!$('#mdl').innerHTML)render();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-close]')){closeModal();return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const {act,id,n}=a.dataset;
+ if(a.dataset.confirm&&!a.dataset.c){a.dataset.c=1;a.textContent='กดอีกครั้งเพื่อยืนยัน';return}
+ if(act==='newTask')taskForm();
+ else if(act==='editTask'){const t=S.tasks.find(t=>t.id===id);if(t)taskForm(t)}
+ else if(act==='prog'){const t=S.tasks.find(t=>t.id===id);if(!t)return;const p=n==='100'?100:Math.max(0,Math.min(100,(+t.progress||0)+(+n)));if(p!==(+t.progress||0))await put('tasks',id,{...strip(t),progress:p})}
+ else if(act==='newMission')missionForm(null,a.dataset.date);
+ else if(act==='editMission'){const x=S.missions.find(x=>x.id===id);if(x)missionForm(x)}
+ else if(act==='newGear')gearForm();
+ else if(act==='editGear'){const x=S.gear.find(x=>x.id===id);if(x)gearForm(x)}
+ else if(act==='newMember')memberForm();
+ else if(act==='editMember'){const x=mem(id);if(x)memberForm(x)}
+ else if(act==='addrow'){$('#crows').insertAdjacentHTML('beforeend',crow({d:1,s:'08:30',e:'12:00',subj:''}))}
+ else if(act==='rmrow'){a.closest('.crow').remove()}
+ else if(act==='day'){ui.day=a.dataset.d;render()}
+ else if(act==='wk'){ui.day=addD(ui.day,+n);render()}
+ else if(act==='mon'){const [y,m]=ui.month.split('-').map(Number),d=new Date(y,m-1+(+n),1);ui.month=ymd(d).slice(0,7);ui.sel=ui.month===today().slice(0,7)?today():ymd(d);render()}
+ else if(act==='sel'){ui.sel=a.dataset.d;render()}
+ else if(act==='tf'){ui.tf=n;render()}
+ else if(act==='gc'){ui.gc=n;render()}
+ else if(act==='gmode'){gmode=n;gate('login')}
+ else if(act==='logout'){closeModalQuiet();await sb.auth.signOut()}
+ else if(act==='recheck'){await loadProf();start()}
+ else if(act==='rerequest'){await sb.from('profiles').delete().eq('user_id',session.user.id);start()}
+ else if(act==='approve'){const p=S.profiles.find(p=>p.user_id===id);if(!p)return;let mid=p.member_id;
+  if(!mid){mid=newId();if(!await put('members',mid,{name:p.requested_name||p.email||'สมาชิกใหม่',role:'นักถ่ายภาพ',year:'',ord:99,classes:[]}))return}
+  if(await setProf(id,{status:'approved',member_id:mid}))toast('อนุมัติแล้ว')}
+ else if(act==='reject'){await setProf(id,{status:'rejected'})}
+ else if(act==='toggleAdmin'){const p=S.profiles.find(p=>p.user_id===id);if(p)await setProf(id,{is_admin:!p.is_admin})}
+ else if(act==='kick'){const {error}=await sb.from('profiles').delete().eq('user_id',id);if(error)toast(errMsg(error));else await reload('profiles')}
+ else if(act==='account'){modal('บัญชีของฉัน',`<p style="margin:0"><b>${esc(me.name)}</b>${isAdm?' <span class="chip or">แอดมิน</span>':''}<br><span class="mute small">${esc(session.user.email||'')}</span></p><label class="f">เปลี่ยนรหัสผ่าน (เว้นว่างถ้าไม่เปลี่ยน)<input name="pw" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ อย่างน้อย 8 ตัว"></label><button type="button" class="btn ghost" data-act="logout">ออกจากระบบ</button>`,async f=>{const pw=String(f.get('pw')||'');if(!pw)return true;if(pw.length<8){toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว');return false}const {error}=await sb.auth.updateUser({password:pw});if(error){toast(error.message);return false}toast('เปลี่ยนรหัสผ่านแล้ว');return true})}
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){ui.q=e.target.value;const L=$('#tlist');if(L)L.innerHTML=taskList()}
+ if(e.target.type==='range'){const o=e.target.parentElement.querySelector('output');if(o)o.textContent=e.target.value+'%'}
+});
+document.addEventListener('change',async e=>{
+ const id=e.target.dataset&&e.target.dataset.gst;if(!id)return;
+ const it=S.gear.find(x=>x.id===id);if(!it)return;const st=e.target.value,d={...strip(it),status:st};
+ if(st==='borrowed'){if(!d.holder)d.holder=me.id;if(!d.back)d.back=addD(today(),3)}else{d.holder='';d.back=''}
+ await put('gear',id,d);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mdl').innerHTML)closeModal()});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+setInterval(()=>{if(me&&!$('#mdl').innerHTML&&(ui.view==='today'||ui.view==='time'))render()},60000);
+
+/* ---------- boot ---------- */
+if(!window.supabase){gate('err')}else{
+ sb=supabase.createClient(SB_URL,SB_KEY);
+ sb.auth.onAuthStateChange((ev,s2)=>{
+  const was=session?.user?.id;session=s2;
+  if(ev==='PASSWORD_RECOVERY'){recovery=true;setTimeout(()=>gate('recover'),0);return}
+  if(ev==='INITIAL_SESSION'||ev==='SIGNED_OUT'||(ev==='SIGNED_IN'&&was!==s2?.user?.id))setTimeout(start,0);
+ });
+}
+}
+</script>
+</body>
+</html>
