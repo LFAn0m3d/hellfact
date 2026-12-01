@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="HELLFACT">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0c0b'/%3E%3Cpath d='M16 3c1 6 7.5 8 7.5 16a7.5 7.5 0 0 1-15 0c0-3.8 1.9-6.1 3.8-7.5 0 2.8 1 4.7 2.8 5.2-1-5.2 0-9.9.9-13.7z' fill='%23ff7a1a'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -237,6 +238,8 @@ textarea{resize:vertical}input[type=range]{accent-color:var(--or);padding:0;bord
 {
 const SB_URL="https://wexfavcarfugsnvnesjn.supabase.co";
 const SB_KEY="sb_publishable_FUPxZDOg-mfY_AKVm5dkug_VzJPwU0n";
+const VAPID="BElHHh_R0QJUfuLoPJ5kwn5lq_YK6h5zUPTQLV65nxK2C3KS0czVXmVVky4oAMO-1rf7-05dEQbVpQACA3Sqw-U";
+const LINE_HOOK=SB_URL+"/functions/v1/line-webhook";
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
@@ -340,7 +343,7 @@ function vToday(){
  const d=today(),ms=msOn(d),r=ranked(),h=hot(),over=r.filter(t=>dl(t)<0).length;
  const gR=S.gear.filter(g=>g.status==='ready').length,nm=nowM();
  const nowList=nm<R0||nm>R1?empty('ตอนนี้อยู่นอกช่วง 08:30–22:00'):`<div class="nowl">${S.members.map(m=>{const [k,w]=statusAt(m,d,nm);return `<div class="nw">${av(m,1)}<span>${esc(short(m))}</span><span class="w"><span class="tag ${k}">${esc(w)}</span></span></div>`}).join('')}</div>`;
- return `<section class="hero"><div><p class="hello">สวัสดี ${esc(me.name)}</p><h1>${fmtFull(d)}</h1></div>
+ return `${pushOn===false&&!pushHidden()?pushBox(true):''}<section class="hero"><div><p class="hello">สวัสดี ${esc(me.name)}</p><h1>${fmtFull(d)}</h1></div>
  <div class="stats">${stat(h.length,'งานด่วนวันนี้','bad','#tasks')}${stat(over,'เลยกำหนด',over?'bad':'ok','#tasks')}${stat(ms.length,'ภารกิจวันนี้','or','#time')}${stat(gR+'/'+S.gear.length,'อุปกรณ์พร้อมใช้','ok','#gear')}</div></section>
  
  ${h.length?`<section class="card" style="border-color:rgba(255,90,78,.5)"><div class="ch"><h2>งานด่วนฉุกเฉินวันนี้</h2><span class="mute small">ด่วนมาก หรือส่งภายในพรุ่งนี้</span></div><ol class="rank">${h.map(rankItem).join('')}</ol></section>`:''}
@@ -461,12 +464,13 @@ function vTeam(){
 }
 
 function adminPanel(){
+ if(lineSt===null)setTimeout(loadLineSt,0);
  const pend=S.profiles.filter(p=>p.status==='pending'),appr=S.profiles.filter(p=>p.status==='approved'),rej=S.profiles.filter(p=>p.status==='rejected');
  return `<section class="card" style="border-color:var(--or)"><div class="ch"><h2>แอดมิน · คำขอเข้าร่วม ${pend.length}</h2><span class="mute small">อนุมัติแล้วบัญชีจะผูกกับชื่อในรายชื่อทันที</span></div>
  ${pend.length?pend.map(p=>`<div class="nr"><span class="av s" style="background:#3a3430;color:#ddd">?</span><div><div class="l1"><b>${esc(p.email||'')}</b> ขอเป็น <b>${esc(p.member_id?mname(p.member_id):(p.requested_name||'—'))}</b>${p.member_id?'':' <span class="chip warn">เพิ่มชื่อใหม่</span>'}</div><div class="tka" style="margin-top:6px;max-width:380px"><button class="go" data-act="approve" data-id="${esc(p.user_id)}">อนุมัติ</button><button data-act="reject" data-id="${esc(p.user_id)}" data-confirm="1">ปฏิเสธ</button></div></div></div>`).join(''):empty('ไม่มีคำขอใหม่')}
  <details class="wkd"><summary>บัญชีที่ใช้งานอยู่ ${appr.length} บัญชี${rej.length?` · ถูกปฏิเสธ ${rej.length}`:''}<span>จัดการสิทธิ์</span></summary><div class="wb">
  ${appr.map(p=>`<div class="wr"><span>${esc(mname(p.member_id))} <span class="mute small">· ${esc(p.email||'')}</span></span><span>${p.is_admin?'<span class="chip or">แอดมิน</span>':''}</span><span class="tka">${p.user_id===session.user.id?'<span class="mute small">บัญชีของคุณ</span>':`<button data-act="toggleAdmin" data-id="${esc(p.user_id)}" data-confirm="1">${p.is_admin?'ถอดแอดมิน':'ตั้งเป็นแอดมิน'}</button><button data-act="kick" data-id="${esc(p.user_id)}" data-confirm="1">ถอดบัญชี</button>`}</span></div>`).join('')}
- ${rej.map(p=>`<div class="wr"><span class="mute">${esc(p.email||'')} · ถูกปฏิเสธ</span><span></span><span class="tka"><button data-act="kick" data-id="${esc(p.user_id)}" data-confirm="1">ลบคำขอ</button></span></div>`).join('')}</div></details></section>`;
+ ${rej.map(p=>`<div class="wr"><span class="mute">${esc(p.email||'')} · ถูกปฏิเสธ</span><span></span><span class="tka"><button data-act="kick" data-id="${esc(p.user_id)}" data-confirm="1">ลบคำขอ</button></span></div>`).join('')}</div></details>${lineCard()}</section>`;
 }
 async function setProf(id,patch){const {data,error}=await sb.from('profiles').update(patch).eq('user_id',id).select('user_id');if(error){toast(errMsg(error));return false}if(!data||!data.length){toast('บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้');return false}await reload('profiles');return true}
 
@@ -540,6 +544,45 @@ function memberForm(m){
   return true},n||!isAdm||m.id===me.id?null:()=>del('members',m.id));
 }
 
+/* ---------- push notifications ---------- */
+let pushOn=null,lineSt=null,swReg=null;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushEnv(){if(isIOS()&&!standalone())return 'ios';if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return 'unsupported';if(Notification.permission==='denied')return 'denied';return 'ok'}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function getReg(){if(swReg)return swReg;if(!('serviceWorker' in navigator))return null;try{swReg=await navigator.serviceWorker.register('sw.js');return swReg}catch(e){return null}}
+async function checkPush(){if(pushEnv()!=='ok'){pushOn=false;return}const reg=await getReg();const sub=reg&&await reg.pushManager.getSubscription();pushOn=!!sub&&Notification.permission==='granted';if(sub&&pushOn){const j=sub.toJSON();await sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,290),user_id:session.user.id},{onConflict:'endpoint'})}}
+async function enablePush(){
+ const env=pushEnv();if(env!=='ok')return toast(env==='ios'?'บน iPhone ต้องเพิ่มเว็บไปยังหน้าจอโฮม แล้วเปิดจากไอคอนก่อน':env==='denied'?'การแจ้งเตือนถูกบล็อก เปิดได้ในการตั้งค่าเบราว์เซอร์':'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน');
+ const perm=await Notification.requestPermission();if(perm!=='granted')return toast('ยังไม่ได้อนุญาตการแจ้งเตือน');
+ const reg=await getReg();if(!reg)return toast('เปิดการแจ้งเตือนไม่สำเร็จ');
+ try{const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const j=sub.toJSON();const {error}=await sb.from('push_subs').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,ua:navigator.userAgent.slice(0,290),user_id:session.user.id},{onConflict:'endpoint'});
+  if(error)throw error;pushOn=true;toast('เปิดการแจ้งเตือนแล้ว');render();testPush(true)}catch(e){toast('เปิดการแจ้งเตือนไม่สำเร็จ: '+(e.message||e))}
+}
+async function disablePush(){const reg=await getReg();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}pushOn=false;toast('ปิดการแจ้งเตือนบนเครื่องนี้แล้ว');render()}
+async function testPush(quiet){const {data,error}=await sb.functions.invoke('notify',{body:{type:'test'}});if(error)return toast('ส่งทดสอบไม่สำเร็จ');if(!quiet)toast(data&&data.sent?'ส่งแจ้งเตือนทดสอบแล้ว':'ยังไม่มีเครื่องที่เปิดการแจ้งเตือน')}
+function pushBox(compact){
+ const env=pushEnv();
+ if(pushOn)return compact?'':`<p class="mute small" style="margin:0">เครื่องนี้เปิดการแจ้งเตือนอยู่</p><div class="filters"><button type="button" class="btn ghost sm" data-act="pushTest">ส่งแจ้งเตือนทดสอบ</button><button type="button" class="btn ghost sm" data-act="pushOff">ปิดบนเครื่องนี้</button></div>`;
+ const why='แจ้งเมื่อได้รับมอบหมายงานหรือภารกิจ และเตือนตอน 07:00 เมื่องานใกล้เดดไลน์';
+ const body=env==='ios'?`<p class="small" style="margin:0">บน iPhone/iPad: กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) → <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิด HELLFACT จากไอคอนบนหน้าจอ จากนั้นกลับมากดเปิดการแจ้งเตือนที่นี่</p>`
+  :env==='denied'?`<p class="small" style="margin:0">เบราว์เซอร์บล็อกการแจ้งเตือนของเว็บนี้ไว้ กดไอคอนแม่กุญแจข้างช่อง URL → การแจ้งเตือน → อนุญาต แล้วรีเฟรชหน้า</p>`
+  :env==='unsupported'?`<p class="small" style="margin:0">เบราว์เซอร์นี้ไม่รองรับ ลองเปิดด้วย Chrome หรือ Safari เวอร์ชันล่าสุด</p>`
+  :`<button type="button" class="btn sm" data-act="pushOn">เปิดการแจ้งเตือน</button>`;
+ return compact?`<section class="card" style="border-color:var(--or);display:grid;gap:8px"><div class="ch" style="margin:0"><h3>🔔 เปิดการแจ้งเตือนบนเครื่องนี้</h3><button type="button" class="lnk" style="background:none;border:0" data-act="pushHide">ไว้ทีหลัง</button></div><p class="mute small" style="margin:0">${why}</p>${body}</section>`:`<p class="mute small" style="margin:0">${why}</p>${body}`;
+}
+const pushHidden=()=>{try{return localStorage.getItem('hf-push-hide')===today()}catch(e){return false}};
+function lineCard(){
+ if(lineSt===null)return '<p class="mute small">กำลังโหลดสถานะ LINE…</p>';
+ const ok=lineSt.token&&lineSt.secret,grp=lineSt.group;
+ return `<details class="wkd" ${ok&&grp?'':'open'}><summary>บอท LINE ${ok&&grp?'<span class="chip ok">เชื่อมกลุ่มแล้ว</span>':ok?'<span class="chip warn">รอเชิญบอทเข้ากลุ่ม</span>':'<span class="chip">ยังไม่ได้ตั้งค่า</span>'}<span>สรุปงานเข้ากลุ่ม</span></summary><div class="wb" style="display:grid;gap:10px">
+ <p class="small mute" style="margin:0">บอทจะส่งสรุปเข้ากลุ่มตอน 07:00 เฉพาะวันที่มีงานส่งวันนี้หรือพรุ่งนี้ (ประหยัดโควตาฟรี) และตอบทันทีเมื่อมีคนพิมพ์ <b>งาน</b> ในกลุ่ม (ไม่เสียโควตา)</p>
+ <div class="f">Webhook URL (นำไปใส่ใน LINE Developers)<div class="grow"><input readonly value="${esc(LINE_HOOK)}" id="lhook" aria-label="Webhook URL"><button type="button" data-act="copyHook">คัดลอก</button></div></div>
+ <form id="lf" style="display:grid;gap:8px"><input name="token" autocomplete="off" placeholder="${lineSt.token?'Channel access token (ตั้งไว้แล้ว — กรอกเพื่อเปลี่ยน)':'Channel access token'}" aria-label="Channel access token"><input name="secret" autocomplete="off" placeholder="${lineSt.secret?'Channel secret (ตั้งไว้แล้ว — กรอกเพื่อเปลี่ยน)':'Channel secret'}" aria-label="Channel secret"><button class="btn sm" type="submit">บันทึกการตั้งค่า LINE</button></form></div></details>`;
+}
+async function loadLineSt(){const {data}=await sb.rpc('line_status');lineSt=data||{};if(ui.view==='team')render()}
+
 /* ---------- gate ---------- */
 const LOGO='<div class="logo"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1 6 8 8.5 8 17a8 8 0 0 1-16 0c0-4 2-6.5 4-8 0 3 1 5 3 5.5-1-5.5 0-10.5 1-14.5z" fill="#ff7a1a"/><path d="M16 17c2 2 4 3 4 6a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-1.2 0-2.8 0-4z" fill="#ffd2a8"/></svg>HELL<b>FACT</b></div>';
 const out='<button class="btn ghost sm" data-act="logout" style="margin-top:10px">ออกจากระบบ</button>';
@@ -595,6 +638,7 @@ async function start(){
  await loadProf();
  if(prof?.status==='approved'){await Promise.all(TABLES.map(t=>sb.from(t).select('*').then(({data})=>{S[t]=data||[]})));loaded=true}
  subscribe();refresh();
+ if(prof?.status==='approved')checkPush().then(()=>{if(me)render()});
 }
 
 /* ---------- render ---------- */
@@ -645,7 +689,12 @@ document.addEventListener('click',async e=>{
  else if(act==='tf'){ui.tf=n;render()}
  else if(act==='gc'){ui.gc=n;render()}
  else if(act==='gmode'){gmode=n;gate('login')}
- else if(act==='logout'){closeModalQuiet();await sb.auth.signOut()}
+ else if(act==='pushOn'){closeModalQuiet();await enablePush()}
+ else if(act==='pushOff'){closeModalQuiet();await disablePush()}
+ else if(act==='pushTest'){await testPush()}
+ else if(act==='pushHide'){try{localStorage.setItem('hf-push-hide',today())}catch(e){}render()}
+ else if(act==='copyHook'){try{await navigator.clipboard.writeText(LINE_HOOK);toast('คัดลอกแล้ว')}catch(e){$('#lhook').select()}}
+ else if(act==='logout'){closeModalQuiet();try{const reg=await getReg();const sub=reg&&await reg.pushManager.getSubscription();if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}pushOn=null;lineSt=null;await sb.auth.signOut()}
  else if(act==='recheck'){await loadProf();start()}
  else if(act==='rerequest'){await sb.from('profiles').delete().eq('user_id',session.user.id);start()}
  else if(act==='approve'){const p=S.profiles.find(p=>p.user_id===id);if(!p)return;let mid=p.member_id;
@@ -654,7 +703,7 @@ document.addEventListener('click',async e=>{
  else if(act==='reject'){await setProf(id,{status:'rejected'})}
  else if(act==='toggleAdmin'){const p=S.profiles.find(p=>p.user_id===id);if(p)await setProf(id,{is_admin:!p.is_admin})}
  else if(act==='kick'){const {error}=await sb.from('profiles').delete().eq('user_id',id);if(error)toast(errMsg(error));else await reload('profiles')}
- else if(act==='account'){modal('บัญชีของฉัน',`<p style="margin:0"><b>${esc(me.name)}</b>${isAdm?' <span class="chip or">แอดมิน</span>':''}<br><span class="mute small">${esc(session.user.email||'')}</span></p><label class="f">เปลี่ยนรหัสผ่าน (เว้นว่างถ้าไม่เปลี่ยน)<input name="pw" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ อย่างน้อย 8 ตัว"></label><button type="button" class="btn ghost" data-act="logout">ออกจากระบบ</button>`,async f=>{const pw=String(f.get('pw')||'');if(!pw)return true;if(pw.length<8){toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว');return false}const {error}=await sb.auth.updateUser({password:pw});if(error){toast(error.message);return false}toast('เปลี่ยนรหัสผ่านแล้ว');return true})}
+ else if(act==='account'){modal('บัญชีของฉัน',`<p style="margin:0"><b>${esc(me.name)}</b>${isAdm?' <span class="chip or">แอดมิน</span>':''}<br><span class="mute small">${esc(session.user.email||'')}</span></p><label class="f">เปลี่ยนรหัสผ่าน (เว้นว่างถ้าไม่เปลี่ยน)<input name="pw" type="password" autocomplete="new-password" placeholder="รหัสผ่านใหม่ อย่างน้อย 8 ตัว"></label><div class="f"><b style="color:var(--ink)">การแจ้งเตือน</b>${pushBox(false)}</div><button type="button" class="btn ghost" data-act="logout">ออกจากระบบ</button>`,async f=>{const pw=String(f.get('pw')||'');if(!pw)return true;if(pw.length<8){toast('รหัสผ่านต้องมีอย่างน้อย 8 ตัว');return false}const {error}=await sb.auth.updateUser({password:pw});if(error){toast(error.message);return false}toast('เปลี่ยนรหัสผ่านแล้ว');return true})}
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='q'){ui.q=e.target.value;const L=$('#tlist');if(L)L.innerHTML=taskList()}
@@ -666,6 +715,7 @@ document.addEventListener('change',async e=>{
  if(st==='borrowed'){if(!d.holder)d.holder=me.id;if(!d.back)d.back=addD(today(),3)}else{d.holder='';d.back=''}
  await put('gear',id,d);
 });
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const f=new FormData(e.target);const {error}=await sb.rpc('set_line_config',{token:String(f.get('token')||''),secret:String(f.get('secret')||'')});if(error)return toast(errMsg(error));toast('บันทึกการตั้งค่า LINE แล้ว');lineSt=null;loadLineSt()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mdl').innerHTML)closeModal()});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 setInterval(()=>{if(me&&!$('#mdl').innerHTML&&(ui.view==='today'||ui.view==='time'))render()},60000);
