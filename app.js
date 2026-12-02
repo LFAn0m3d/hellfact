@@ -25,8 +25,8 @@ const weekStart=s=>{const d=pd(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return
 const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const ov=(a1,a2,b1,b2)=>a1<b2&&b1<a2;
 
-const TABLES=['members','tasks','missions','gear','profiles'];
-const S={members:[],tasks:[],missions:[],gear:[],profiles:[]};
+const TABLES=['members','tasks','missions','gear','gear_log','profiles'];
+const S={members:[],tasks:[],missions:[],gear:[],gear_log:[],profiles:[]};
 let sb=null,session=null,prof=null,me=null,isAdm=false,loaded=false,recovery=false,ch=null,gmode='login';
 const ui={view:'today',day:today(),month:today().slice(0,7),sel:today(),tf:'all',q:'',gc:'all'};
 const busy=new Set();
@@ -35,6 +35,10 @@ const PRI={urgent:['ด่วนมาก','bad'],high:['สำคัญ','warn'
 const PW={urgent:3,high:2,normal:1};
 const GCAT=['เสียง','เวที/ไฟ','ถ่ายทำวิดีโอ','ถ่ายภาพ'];
 const GST={ready:['พร้อมใช้','ok','#4fd18b'],borrowed:['ถูกยืม','warn','#ffc542'],repair:['ส่งซ่อม','info','#7fa8ff'],broken:['ชำรุด','bad','#ff5a4e']};
+const COND=['สมบูรณ์','มีรอย/สึกหรอเล็กน้อย','ชำรุด'];
+const nowDT=()=>{const n=new Date();return ymd(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes())};
+const fmtDT=s=>/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s||'')?fmtD(s.slice(0,10))+' '+s.slice(11):'—';
+const openLog=gid=>S.gear_log.filter(l=>l.gear_id===gid&&!l.back_at).sort((a,b)=>b.out_at.localeCompare(a.out_at))[0];
 const AVC=['#ff7a1a','#ffa857','#f2c14e','#ff8f6b','#e9a06b','#ffcf99','#f0b35a','#ff9f43'];
 
 const mem=id=>S.members.find(m=>m.id===id);
@@ -63,7 +67,7 @@ const hasSample=()=>false;
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),3200)}
 const strip=o=>{const {id,...r}=o;return r};
 const newId=()=>crypto.randomUUID();
-const COLS={members:['name','role','year','ord','classes'],tasks:['title','owner','team','start','due','pri','progress','note'],missions:['title','date','s','e','team','place','note'],gear:['name','code','cat','status','holder','back','note']};
+const COLS={members:['name','role','year','ord','classes'],tasks:['title','owner','team','start','due','pri','progress','note'],missions:['title','date','s','e','team','place','note'],gear:['name','code','cat','status','holder','back','note'],gear_log:['gear_id','who','out_at','due','cond_out','back_at','cond_back']};
 const errMsg=e=>e&&e.code==='P0001'?e.message:e&&e.code==='42501'?'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้':e&&e.code==='23505'?'ข้อมูลซ้ำกับที่มีอยู่แล้ว':'บันทึกไม่สำเร็จ'+(e&&e.message?' ('+e.message+')':'');
 async function put(c,id,data){if(busy.has(c+id))return false;busy.add(c+id);try{const row={id};for(const k of COLS[c])if(data[k]!==undefined)row[k]=data[k];const {error}=await sb.from(c).upsert(row);if(error)throw error;await reload(c);return true}catch(e){toast(errMsg(e));return false}finally{busy.delete(c+id)}}
 async function del(c,id){const {data,error}=await sb.from(c).delete().eq('id',id).select('id');if(error){toast(errMsg(error));return false}if(!data||!data.length){toast('เฉพาะแอดมินเท่านั้นที่ลบได้');return false}await reload(c);return true}
@@ -208,9 +212,10 @@ function vGear(){
  <div class="filters">${F.map(([k,l])=>`<button class="fc ${ui.gc===k?'on':''}" data-act="gc" data-n="${esc(k)}">${esc(l)}</button>`).join('')}</div>
  <div class="gear">${L.map(g=>{const st=GST[g.status]||GST.ready,late=g.status==='borrowed'&&isD(g.back)&&g.back<today();
   return `<div class="gi"><div class="gh"><div><b>${esc(g.name)}</b><div class="gcode">${esc(g.code||'')} · ${esc(g.cat||'')}</div></div><span class="chip ${st[1]}">${st[0]}</span></div>
-  ${g.status==='borrowed'?`<div class="small">${av(mem(g.holder),1)} ${esc(mname(g.holder))} · คืน ${fmtD(g.back)} ${late?'<span class="chip bad">เลยกำหนดคืน</span>':''}</div>`:''}
+  ${g.status==='borrowed'?`<div class="small">${av(mem(g.holder),1)} ${esc(mname(g.holder))} · ยืม ${fmtDT(openLog(g.id)?.out_at)} · คืน ${fmtD(g.back)} ${late?'<span class="chip bad">เลยกำหนดคืน</span>':''}</div>`:''}
   ${g.note?`<p class="note">${esc(g.note)}</p>`:''}
-  <div class="grow"><select data-gst="${esc(g.id)}" aria-label="เปลี่ยนสถานะ ${esc(g.name)}">${Object.entries(GST).map(([k,v])=>`<option value="${k}" ${k===g.status?'selected':''}>${v[0]}</option>`).join('')}</select><button data-act="editGear" data-id="${esc(g.id)}">แก้ไข</button></div></div>`}).join('')||empty('ไม่มีอุปกรณ์ในหมวดนี้')}</div>`;
+  <div class="grow"><select data-gst="${esc(g.id)}" aria-label="เปลี่ยนสถานะ ${esc(g.name)}">${Object.entries(GST).map(([k,v])=>`<option value="${k}" ${k===g.status?'selected':''}>${v[0]}</option>`).join('')}</select>${g.status==='borrowed'?`<button class="go" data-act="returnGear" data-id="${esc(g.id)}">รับคืน</button>`:g.status==='ready'?`<button class="go" data-act="borrowGear" data-id="${esc(g.id)}">เบิกยืม</button>`:''}<button data-act="editGear" data-id="${esc(g.id)}">แก้ไข</button></div></div>`}).join('')||empty('ไม่มีอุปกรณ์ในหมวดนี้')}</div>
+ ${gearLog()}`;
 }
 
 function vTeam(){
@@ -292,6 +297,37 @@ function gearForm(it){
   if(!d.name){toast('กรอกชื่ออุปกรณ์');return false}
   if(d.status!=='borrowed'){d.holder='';d.back=''}
   return put('gear',n?newId():it.id,d)},n||!isAdm?null:()=>del('gear',it.id));
+}
+const gname=id=>{const x=byId(S.gear,id);return x?x.name+(x.code?' ('+x.code+')':''):'อุปกรณ์ที่ถูกลบ'};
+const condBox=(p,v)=>`<div class="f2"><label class="f">สภาพอุปกรณ์<select name="${p}">${COND.map(c=>`<option ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select></label><label class="f">รายละเอียดสภาพ<input name="${p}d" maxlength="200" placeholder="เช่น เลนส์มีรอยขนแมว"></label></div>`;
+const condVal=(f,p)=>[g(f,p),g(f,p+'d')].filter(Boolean).join(' · ');
+function gearLog(){
+ const L=S.gear_log.slice().sort((a,b)=>b.out_at.localeCompare(a.out_at)).slice(0,50);
+ return `<section class="card"><div class="ch"><h2>ประวัติการเบิกยืม</h2><span class="mute small">ล่าสุด ${L.length} รายการ</span></div>
+ ${L.length?`<div class="tlw"><table class="glog"><thead><tr><th>อุปกรณ์</th><th>ผู้ยืม</th><th>วันเวลายืม</th><th>สภาพตอนยืม</th><th>กำหนดคืน</th><th>วันเวลาคืน</th><th>สภาพตอนคืน</th></tr></thead><tbody>${L.map(l=>{const late=!l.back_at&&isD(l.due)&&l.due<today();
+  return `<tr><td>${esc(gname(l.gear_id))}</td><td>${esc(mname(l.who))}</td><td>${fmtDT(l.out_at)}</td><td>${esc(l.cond_out||'—')}</td><td>${fmtD(l.due)}</td><td>${l.back_at?fmtDT(l.back_at):`<span class="chip ${late?'bad':'warn'}">${late?'เลยกำหนด':'ยังไม่คืน'}</span>`}</td><td>${esc(l.cond_back||'—')}</td></tr>`}).join('')}</tbody></table></div>`:empty('ยังไม่มีการเบิกยืม')}</section>`;
+}
+function borrowForm(it){
+ modal('เบิกยืม · '+it.name,`<label class="f">ผู้ยืม<select name="who">${memOpts(me.id)}</select></label>
+ <div class="f2"><label class="f">วันเวลาที่ยืม<input type="datetime-local" name="out_at" value="${nowDT()}"></label><label class="f">กำหนดคืน<input type="date" name="due" value="${addD(today(),3)}"></label></div>
+ ${condBox('co','สมบูรณ์')}`,
+ async f=>{const d={gear_id:it.id,who:g(f,'who'),out_at:g(f,'out_at').slice(0,16),due:g(f,'due'),cond_out:condVal(f,'co'),back_at:'',cond_back:''};
+  if(!d.who||!/T\d\d:\d\d$/.test(d.out_at)){toast('เลือกผู้ยืมและวันเวลาที่ยืม');return false}
+  if(isD(d.due)&&d.due<d.out_at.slice(0,10)){toast('กำหนดคืนต้องไม่ก่อนวันที่ยืม');return false}
+  if(!await put('gear_log',newId(),d))return false;
+  return put('gear',it.id,{...strip(it),status:'borrowed',holder:d.who,back:d.due})});
+}
+function returnForm(it,st){
+ const l=openLog(it.id);
+ modal('รับคืน · '+it.name,`<p class="small" style="margin:0">ผู้ยืม <b>${esc(mname(l?.who||it.holder))}</b> · ยืมเมื่อ ${fmtDT(l?.out_at)} · สภาพตอนยืม ${esc(l?.cond_out||'—')}</p>
+ <label class="f">วันเวลาที่คืน<input type="datetime-local" name="back_at" value="${nowDT()}"></label>
+ ${condBox('cb','สมบูรณ์')}
+ <label class="f">สถานะหลังคืน<select name="st">${opts({ready:GST.ready,repair:GST.repair,broken:GST.broken},st&&st!=='borrowed'?st:'ready')}</select></label>`,
+ async f=>{const back=g(f,'back_at').slice(0,16);
+  if(!/T\d\d:\d\d$/.test(back)){toast('กรอกวันเวลาที่คืน');return false}
+  if(l&&back<l.out_at){toast('เวลาคืนต้องหลังเวลายืม');return false}
+  if(l&&!await put('gear_log',l.id,{...strip(l),back_at:back,cond_back:condVal(f,'cb')}))return false;
+  return put('gear',it.id,{...strip(it),status:g(f,'st')||'ready',holder:'',back:''})});
 }
 const crow=c=>`<div class="crow"><select name="cd" aria-label="วัน">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${+c.d===i?'selected':''}>${DAYF[i]}</option>`).join('')}</select><input type="time" name="cs" value="${esc(c.s)}" aria-label="เริ่ม"><input type="time" name="ce" value="${esc(c.e)}" aria-label="จบ"><button type="button" class="rm" data-act="rmrow" aria-label="ลบคาบนี้">×</button><input class="cs" name="cj" maxlength="60" placeholder="วิชา" value="${esc(c.subj)}" aria-label="วิชา"></div>`;
 function memberForm(m){
@@ -483,6 +519,8 @@ const ACTIONS={
  editMission:(a,{id})=>{const x=byId(S.missions,id);if(x)missionForm(x)},
  newGear:()=>gearForm(),
  editGear:(a,{id})=>{const x=byId(S.gear,id);if(x)gearForm(x)},
+ borrowGear:(a,{id})=>{const x=byId(S.gear,id);if(x)borrowForm(x)},
+ returnGear:(a,{id})=>{const x=byId(S.gear,id);if(x)returnForm(x)},
  newMember:()=>memberForm(),
  editMember:(a,{id})=>{const x=mem(id);if(x)memberForm(x)},
  addrow:()=>$('#crows').insertAdjacentHTML('beforeend',crow({d:1,s:'08:30',e:'12:00',subj:''})),
@@ -520,9 +558,10 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
  const id=e.target.dataset&&e.target.dataset.gst;if(!id)return;
- const it=S.gear.find(x=>x.id===id);if(!it)return;const st=e.target.value,d={...strip(it),status:st};
- if(st==='borrowed'){if(!d.holder)d.holder=me.id;if(!d.back)d.back=addD(today(),3)}else{d.holder='';d.back=''}
- await put('gear',id,d);
+ const it=S.gear.find(x=>x.id===id);if(!it)return;const st=e.target.value;
+ if(st==='borrowed')return borrowForm(it);
+ if(it.status==='borrowed')return returnForm(it,st);
+ await put('gear',id,{...strip(it),status:st,holder:'',back:''});
 });
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const f=new FormData(e.target);const {error}=await sb.rpc('set_line_config',{token:String(f.get('token')||''),secret:String(f.get('secret')||'')});if(error)return toast(errMsg(error));toast('บันทึกการตั้งค่า LINE แล้ว');lineSt=null;loadLineSt()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mdl').innerHTML)closeModal()});

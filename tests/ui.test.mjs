@@ -22,7 +22,7 @@ function boot({ session = { user: { id: 'U1', email: 'me@test.local' } }, profil
       { id: 'm2', name: 'นนร.ภูผา ร.', year: 'ชั้น 4', ord: 14, classes: [] },
     ],
     tasks: tasks || [{ id: 't1', title: 'บัตรงานราตรี', owner: 'm2', team: [], start: '', due: '', pri: 'urgent', progress: 0, note: '' }],
-    missions: [], gear: [], profiles, push_subs: [],
+    missions: [], gear: [{ id: 'g1', name: 'กล้อง A', code: 'CAM-01', cat: 'ถ่ายภาพ', status: 'ready', holder: '', back: '', note: '' }], gear_log: [], profiles, push_subs: [],
   };
   const emails = { U1: 'me@test.local', U2: 'new@test.local' };
   const query = t => {
@@ -131,5 +131,35 @@ test('task titles are escaped, not rendered as HTML', async () => {
   await app.go('tasks');
   assert.equal(app.$('main img'), null);
   assert.match(app.$('main').textContent, /<img src=x/);
+  app.close();
+});
+
+test('borrow then return logs who, when and condition', async () => {
+  const app = boot({ profiles: [MEMBER] });
+  await tick(80);
+  await app.go('gear');
+  app.$('[data-act=borrowGear]').click();
+  app.$('[name=who]').value = 'm2';
+  app.$('[name=out_at]').value = '2026-12-06T08:15';
+  app.$('[name=due]').value = '2026-12-08';
+  app.$('[name=cod]').value = 'มีกระเป๋า';
+  app.$('#mf').requestSubmit();
+  await tick(80);
+  assert.equal(app.DB.gear[0].status, 'borrowed');
+  assert.equal(app.DB.gear[0].holder, 'm2');
+  assert.deepEqual({ ...app.DB.gear_log[0], id: undefined }, { id: undefined, gear_id: 'g1', who: 'm2', out_at: '2026-12-06T08:15', due: '2026-12-08', cond_out: 'สมบูรณ์ · มีกระเป๋า', back_at: '', cond_back: '' });
+  assert.match(app.$('main').textContent, /ยังไม่คืน/);
+
+  app.$('[data-act=returnGear]').click();
+  app.$('[name=back_at]').value = '2026-12-07T18:00';
+  app.$('[name=cb]').value = 'ชำรุด';
+  app.$('[name=st]').value = 'repair';
+  app.$('#mf').requestSubmit();
+  await tick(80);
+  assert.equal(app.DB.gear_log[0].back_at, '2026-12-07T18:00');
+  assert.equal(app.DB.gear_log[0].cond_back, 'ชำรุด');
+  assert.equal(app.DB.gear[0].status, 'repair');
+  assert.equal(app.DB.gear[0].holder, '');
+  assert.deepEqual(app.errors, []);
   app.close();
 });
